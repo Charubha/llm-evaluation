@@ -1,0 +1,20 @@
+{
+  "version": "api_docs_v1",
+  "total_samples": 30,
+  "answerable_count": 22,
+  "unanswerable_count": 8,
+  "files": {
+    "dev_smoke.jsonl": {
+      "sha256": "4a1b9cb1737742cb575c9668cec95c99b7b577cb5d29a18454b5d6369437eb8e",
+      "bytes": 16789
+    },
+    "enriched_bm25_k3.jsonl": {
+      "sha256": "656bd0dbc5e2ab242f60122273a18c93b5778f067e1fafbd45c826895da3895d",
+      "bytes": 51210
+    },
+    "raw_qa.jsonl": {
+      "sha256": "dcfc680c68d4ae7daa51f0d1bcfbc47dc08f7c6e5b0a9568d1d38a4d40f03dcb",
+      "bytes": 7964
+    }
+  }
+}

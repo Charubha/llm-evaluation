@@ -1,0 +1,16 @@
+# Baseline lm-evaluation-harness run config (Inferway OpenAI-compatible endpoint)
+# Set OPENAI_API_KEY to your Inferway API key before running:
+#   lm-eval run --config configs/job_baseline.yaml
+model: local-chat-completions
+model_args:
+  base_url: https://api.inferway.ai/v1/chat/completions
+  model: qwen/qwen4-35b-a3b-uncensored
+  tokenized_requests: false
+tasks:
+  - api_docs_v1_prompt_v1
+include_path: ./tasks
+apply_chat_template: true
+num_fewshot: 0
+log_samples: true
+output_path: ./results/baseline
+use_cache: ./.cache/inferway

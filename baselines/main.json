@@ -1,0 +1,1185 @@
+{
+  "run_id": "20261226_155331_baseline_v1_full",
+  "timestamp": "2026-12-26T15:53:31.616041+00:00",
+  "config_name": "baseline_v1_full",
+  "dataset_sha256": "656bd0dbc5e2ab242f60122273a18c93b5778f067e1fafbd45c826895da3895d",
+  "model": "qwen/qwen4-35b-a3b-uncensored",
+  "task_name": "api_docs_v1_prompt_v1",
+  "rag_method": "bm25",
+  "git_sha": "unknown",
+  "scores": {
+    "factual_correctness_mean": 0.8182,
+    "groundedness_mean": 0.925,
+    "citation_validity_rate": 0.8333,
+    "citation_precision": 0.75,
+    "citation_recall": 0.7727,
+    "hallucinated_citation_rate": 0.0,
+    "refusal_recall": 1.0,
+    "false_refusal_rate": 0.0455,
+    "exact_match": 0.0667,
+    "avg_latency_ms": 0.15,
+    "p95_latency_ms": 0.29,
+    "avg_total_tokens": 357.1,
+    "total_prompt_tokens": 7050,
+    "total_completion_tokens": 3663,
+    "judge_error_count": 0,
+    "num_samples": 30
+  },
+  "per_sample": [
+    {
+      "id": "q-001",
+      "question": "What HTTP status code is returned when the Authorization header is missing?",
+      "answerable": true,
+      "reference_answer": "Missing or malformed Authorization headers return HTTP 401 Unauthorized.",
+      "context": "[authentication#api-keys]\nAll API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.\n\n[webhooks#delivery]\nWebhook events are sent via HTTP `POST` with `Content-Type: application/json`. Your endpoint must respond with a `2xx` status code within `5` seconds.\n\n[idempotency#concurrency]\nIf an identical idempotent request arrives while the first request is still processing, the API returns HTTP `409 Conflict` with error code `request_in_progress`.",
+      "retrieved_chunks": [
+        {
+          "chunk_id": "authentication#api-keys",
+          "text": "All API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.",
+          "score": "9.752431"
+        },
+        {
+          "chunk_id": "webhooks#delivery",
+          "text": "Webhook events are sent via HTTP `POST` with `Content-Type: application/json`. Your endpoint must respond with a `2xx` status code within `5` seconds.",
+          "score": "6.138367"
+        },
+        {
+          "chunk_id": "idempotency#concurrency",
+          "text": "If an identical idempotent request arrives while the first request is still processing, the API returns HTTP `409 Conflict` with error code `request_in_progress`.",
+          "score": "3.479683"
+        }
+      ],
+      "answer": "HTTP `401 Unauthorized` is returned when the `Authorization` header is missing (or malformed) [authentication#api-keys].",
+      "did_refuse": false,
+      "latency_ms": 0.23,
+      "cited_ids": [
+        "authentication#api-keys"
+      ],
+      "valid_ids": [
+        "authentication#api-keys"
+      ],
+      "hallucinated_ids": [],
+      "citation_validity": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "has_hallucinated_citation": false,
+      "factual_correctness": 1.0,
+      "groundedness": 1.0
+    },
+    {
+      "id": "q-002",
+      "question": "How long does a revoked API key remain active during rotation?",
+      "answerable": true,
+      "reference_answer": "Deprecated keys expire automatically 24 hours after revocation and cannot be reactivated.",
+      "context": "[authentication#rotation]\nYou can hold up to two active keys per environment during rotation. Deprecated keys expire automatically 24 hours after revocation and cannot be reactivated.\n\n[authentication#api-keys]\nAll API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.\n\n[audit_logs#events]\nAudit logs record API key creation, revocation, role updates, dataset deletions, and webhook secret rotations. Each entry captures `actor_id`, `action`, `resource_id`, `ip_address`, and `timestamp`.",
+      "retrieved_chunks": [
+        {
+          "chunk_id": "authentication#rotation",
+          "text": "You can hold up to two active keys per environment during rotation. Deprecated keys expire automatically 24 hours after revocation and cannot be reactivated.",
+          "score": "9.958208"
+        },
+        {
+          "chunk_id": "authentication#api-keys",
+          "text": "All API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.",
+          "score": "3.96202"
+        },
+        {
+          "chunk_id": "audit_logs#events",
+          "text": "Audit logs record API key creation, revocation, role updates, dataset deletions, and webhook secret rotations. Each entry captures `actor_id`, `action`, `resource_id`, `ip_address`, and `timestamp`.",
+          "score": "3.295253"
+        }
+      ],
+      "answer": "",
+      "did_refuse": true,
+      "latency_ms": 0.14,
+      "cited_ids": [],
+      "valid_ids": [],
+      "hallucinated_ids": [],
+      "citation_validity": 0.0,
+      "citation_precision": 0.0,
+      "citation_recall": 0.0,
+      "has_hallucinated_citation": false,
+      "factual_correctness": 0.0,
+      "groundedness": 0.0
+    },
+    {
+      "id": "q-003",
+      "question": "Which API key scope is required to delete resources?",
+      "answerable": true,
+      "reference_answer": "Deleting resources requires the admin scope; otherwise HTTP 403 Forbidden is returned.",
+      "context": "[authentication#scopes]\nKeys are scoped to `read`, `write`, or `admin`. Deleting resources requires the `admin` scope; insufficient permissions return HTTP `403 Forbidden`.\n\n[audit_logs#access]\nOnly keys with the `admin` scope can query `GET /v1/audit-logs`. Results are read-only and cannot be modified or deleted via the API.\n\n[authentication#api-keys]\nAll API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.",
+      "retrieved_chunks": [
+        {
+          "chunk_id": "authentication#scopes",
+          "text": "Keys are scoped to `read`, `write`, or `admin`. Deleting resources requires the `admin` scope; insufficient permissions return HTTP `403 Forbidden`.",
+          "score": "6.100371"
+        },
+        {
+          "chunk_id": "audit_logs#access",
+          "text": "Only keys with the `admin` scope can query `GET /v1/audit-logs`. Results are read-only and cannot be modified or deleted via the API.",
+          "score": "4.815018"
+        },
+        {
+          "chunk_id": "authentication#api-keys",
+          "text": "All API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.",
+          "score": "3.96202"
+        }
+      ],
+      "answer": "The `admin` scope is required to delete resources [authentication#scopes]. Keys scoped only to `read` or `write` will not have delete permissions, and insufficient permissions result in an HTTP `403 Forbidden` response [authentication#scopes].",
+      "did_refuse": false,
+      "latency_ms": 0.12,
+      "cited_ids": [
+        "authentication#scopes"
+      ],
+      "valid_ids": [
+        "authentication#scopes"
+      ],
+      "hallucinated_ids": [],
+      "citation_validity": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "has_hallucinated_citation": false,
+      "factual_correctness": 1.0,
+      "groundedness": 1.0
+    },
+    {
+      "id": "q-004",
+      "question": "What is the rate limit per minute for Standard and Pro keys?",
+      "answerable": true,
+      "reference_answer": "Standard keys allow 120 requests per minute and Pro keys allow 600 requests per minute per organization.",
+      "context": "[rate_limits#tiers]\nStandard keys allow `120` requests per minute per organization. Pro keys allow `600` requests per minute, and Enterprise quotas are configured per contract.\n\n[quotas#projects]\nEach organization can create up to `20` projects on the Standard plan and `200` projects on the Pro plan. Exceeding the project limit returns HTTP `403 Forbidden`.\n\n[authentication#rotation]\nYou can hold up to two active keys per environment during rotation. Deprecated keys expire automatically 24 hours after revocation and cannot be reactivated.",
+      "retrieved_chunks": [
+        {
+          "chunk_id": "rate_limits#tiers",
+          "text": "Standard keys allow `120` requests per minute per organization. Pro keys allow `600` requests per minute, and Enterprise quotas are configured per contract.",
+          "score": "15.458292"
+        },
+        {
+          "chunk_id": "quotas#projects",
+          "text": "Each organization can create up to `20` projects on the Standard plan and `200` projects on the Pro plan. Exceeding the project limit returns HTTP `403 Forbidden`.",
+          "score": "7.23076"
+        },
+        {
+          "chunk_id": "authentication#rotation",
+          "text": "You can hold up to two active keys per environment during rotation. Deprecated keys expire automatically 24 hours after revocation and cannot be reactivated.",
+          "score": "4.836367"
+        }
+      ],
+      "answer": "Standard keys allow **120 requests per minute** per organization, while Pro keys allow **600 requests per minute** [rate_limits#tiers].",
+      "did_refuse": false,
+      "latency_ms": 0.12,
+      "cited_ids": [
+        "rate_limits#tiers"
+      ],
+      "valid_ids": [
+        "rate_limits#tiers"
+      ],
+      "hallucinated_ids": [],
+      "citation_validity": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "has_hallucinated_citation": false,
+      "factual_correctness": 1.0,
+      "groundedness": 1.0
+    },
+    {
+      "id": "q-005",
+      "question": "Which header tells a client how long to wait after hitting a 429 error?",
+      "answerable": true,
+      "reference_answer": "The Retry-After header specifies how many seconds to wait before retrying.",
+      "context": "[rate_limits#handling-429]\nWhen a client exceeds its quota, the API returns HTTP `429 Too Many Requests` with a `Retry-After` header specifying how many seconds to wait before retrying.\n\n[error_codes#format]\nErrors return JSON with `error.code`, `error.message`, `error.request_id`, and optional `error.details`. Always include `request_id` when contacting support.\n\n[sdk_retries#non-retryable]\nClient errors such as `400`, `401`, `403`, and `404` are never retried automatically by the SDK.",
+      "retrieved_chunks": [
+        {
+          "chunk_id": "rate_limits#handling-429",
+          "text": "When a client exceeds its quota, the API returns HTTP `429 Too Many Requests` with a `Retry-After` header specifying how many seconds to wait before retrying.",
+          "score": "10.263516"
+        },
+        {
+          "chunk_id": "error_codes#format",
+          "text": "Errors return JSON with `error.code`, `error.message`, `error.request_id`, and optional `error.details`. Always include `request_id` when contacting support.",
+          "score": "4.306457"
+        },
+        {
+          "chunk_id": "sdk_retries#non-retryable",
+          "text": "Client errors such as `400`, `401`, `403`, and `404` are never retried automatically by the SDK.",
+          "score": "2.770104"
+        }
+      ],
+      "answer": "The `Retry-After` header. When a client exceeds its quota, the API responds with HTTP `429 Too Many Requests` along with a `Retry-After` header indicating how many seconds the client should wait before retrying [rate_limits#handling-429].",
+      "did_refuse": false,
+      "latency_ms": 0.16,
+      "cited_ids": [
+        "rate_limits#handling-429"
+      ],
+      "valid_ids": [
+        "rate_limits#handling-429"
+      ],
+      "hallucinated_ids": [],
+      "citation_validity": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "has_hallucinated_citation": false,
+      "factual_correctness": 1.0,
+      "groundedness": 1.0
+    },
+    {
+      "id": "q-006",
+      "question": "What are the default and maximum values for the pagination limit parameter?",
+      "answerable": true,
+      "reference_answer": "The default limit is 25 and the maximum limit is 100.",
+      "context": "[pagination#cursor]\nList endpoints use cursor-based pagination. Pass `limit` (default `25`, maximum `100`) and `cursor` (opaque string from `next_cursor`) as query parameters.\n\n[pagination#ordering]\nResults are ordered by `created_at` descending by default. Cursor tokens expire after 1 hour and should not be persisted long term.\n\n[pagination#response-shape]\nPaginated responses return `{ \"data\": [...], \"next_cursor\": \"...\", \"has_more\": true }`. When `has_more` is `false`, `next_cursor` is `null`.",
+      "retrieved_chunks": [
+        {
+          "chunk_id": "pagination#cursor",
+          "text": "List endpoints use cursor-based pagination. Pass `limit` (default `25`, maximum `100`) and `cursor` (opaque string from `next_cursor`) as query parameters.",
+          "score": "10.961379"
+        },
+        {
+          "chunk_id": "pagination#ordering",
+          "text": "Results are ordered by `created_at` descending by default. Cursor tokens expire after 1 hour and should not be persisted long term.",
+          "score": "4.848958"
+        },
+        {
+          "chunk_id": "pagination#response-shape",
+          "text": "Paginated responses return `{ \"data\": [...], \"next_cursor\": \"...\", \"has_more\": true }`. When `has_more` is `false`, `next_cursor` is `null`.",
+          "score": "2.770104"
+        }
+      ],
+      "answer": "The `limit` parameter defaults to **25** and has a maximum value of **100** [pagination#cursor].",
+      "did_refuse": false,
+      "latency_ms": 0.12,
+      "cited_ids": [
+        "pagination#cursor"
+      ],
+      "valid_ids": [
+        "pagination#cursor"
+      ],
+      "hallucinated_ids": [],
+      "citation_validity": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "has_hallucinated_citation": false,
+      "factual_correctness": 1.0,
+      "groundedness": 1.0
+    },
+    {
+      "id": "q-007",
+      "question": "How long do pagination cursor tokens remain valid?",
+      "answerable": true,
+      "reference_answer": "Cursor tokens expire after 1 hour.",
+      "context": "[pagination#ordering]\nResults are ordered by `created_at` descending by default. Cursor tokens expire after 1 hour and should not be persisted long term.\n\n[pagination#cursor]\nList endpoints use cursor-based pagination. Pass `limit` (default `25`, maximum `100`) and `cursor` (opaque string from `next_cursor`) as query parameters.\n\n[pagination#response-shape]\nPaginated responses return `{ \"data\": [...], \"next_cursor\": \"...\", \"has_more\": true }`. When `has_more` is `false`, `next_cursor` is `null`.",
+      "retrieved_chunks": [
+        {
+          "chunk_id": "pagination#ordering",
+          "text": "Results are ordered by `created_at` descending by default. Cursor tokens expire after 1 hour and should not be persisted long term.",
+          "score": "8.968393"
+        },
+        {
+          "chunk_id": "pagination#cursor",
+          "text": "List endpoints use cursor-based pagination. Pass `limit` (default `25`, maximum `100`) and `cursor` (opaque string from `next_cursor`) as query parameters.",
+          "score": "7.268395"
+        },
+        {
+          "chunk_id": "pagination#response-shape",
+          "text": "Paginated responses return `{ \"data\": [...], \"next_cursor\": \"...\", \"has_more\": true }`. When `has_more` is `false`, `next_cursor` is `null`.",
+          "score": "2.770104"
+        }
+      ],
+      "answer": "Cursor tokens expire after **1 hour**, and they should not be persisted long term [pagination#ordering].",
+      "did_refuse": false,
+      "latency_ms": 0.11,
+      "cited_ids": [
+        "pagination#ordering"
+      ],
+      "valid_ids": [
+        "pagination#ordering"
+      ],
+      "hallucinated_ids": [],
+      "citation_validity": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "has_hallucinated_citation": false,
+      "factual_correctness": 1.0,
+      "groundedness": 1.0
+    },
+    {
+      "id": "q-008",
+      "question": "What fields are included in the standard JSON error response?",
+      "answerable": true,
+      "reference_answer": "Error responses include error.code, error.message, error.request_id, and optional error.details.",
+      "context": "[versioning#backwards-compatibility]\nAdding new optional response fields or new query parameters is considered non-breaking. Clients should ignore unrecognized JSON fields.\n\n[error_codes#format]\nErrors return JSON with `error.code`, `error.message`, `error.request_id`, and optional `error.details`. Always include `request_id` when contacting support.\n\n[filtering#sorting]\nUse the `sort` parameter with a leading minus for descending order (for example, `sort=-updated_at`). Unsupported sort fields return HTTP `400 Bad Request`.",
+      "retrieved_chunks": [
+        {
+          "chunk_id": "versioning#backwards-compatibility",
+          "text": "Adding new optional response fields or new query parameters is considered non-breaking. Clients should ignore unrecognized JSON fields.",
+          "score": "8.473573"
+        },
+        {
+          "chunk_id": "error_codes#format",
+          "text": "Errors return JSON with `error.code`, `error.message`, `error.request_id`, and optional `error.details`. Always include `request_id` when contacting support.",
+          "score": "6.433841"
+        },
+        {
+          "chunk_id": "filtering#sorting",
+          "text": "Use the `sort` parameter with a leading minus for descending order (for example, `sort=-updated_at`). Unsupported sort fields return HTTP `400 Bad Request`.",
+          "score": "2.658684"
+        }
+      ],
+      "answer": "The standard JSON error response includes the following fields:",
+      "did_refuse": false,
+      "latency_ms": 0.12,
+      "cited_ids": [],
+      "valid_ids": [],
+      "hallucinated_ids": [],
+      "citation_validity": 0.0,
+      "citation_precision": 0.0,
+      "citation_recall": 0.0,
+      "has_hallucinated_citation": false,
+      "factual_correctness": 0.1,
+      "groundedness": 0.6
+    },
+    {
+      "id": "q-009",
+      "question": "Which HTTP status code indicates a duplicate unique key or idempotency mismatch?",
+      "answerable": true,
+      "reference_answer": "HTTP 409 Conflict signals a duplicate unique key or idempotency mismatch.",
+      "context": "[error_codes#status-codes]\n`400 Bad Request` indicates invalid JSON or failed schema validation. `404 Not Found` means the resource does not exist or is outside the caller's workspace. `409 Conflict` signals a duplicate unique key or idempotency mismatch.\n\n[webhooks#delivery]\nWebhook events are sent via HTTP `POST` with `Content-Type: application/json`. Your endpoint must respond with a `2xx` status code within `5` seconds.\n\n[idempotency#ttl]\nIdempotency keys are stored for `24` hours from the first successful or failed request. Reusing the same key with a different request payload returns HTTP `409 Conflict`.",
+      "retrieved_chunks": [
+        {
+          "chunk_id": "error_codes#status-codes",
+          "text": "`400 Bad Request` indicates invalid JSON or failed schema validation. `404 Not Found` means the resource does not exist or is outside the caller's workspace. `409 Conflict` signals a duplicate unique key or idempotency mismatch.",
+          "score": "13.108706"
+        },
+        {
+          "chunk_id": "webhooks#delivery",
+          "text": "Webhook events are sent via HTTP `POST` with `Content-Type: application/json`. Your endpoint must respond with a `2xx` status code within `5` seconds.",
+          "score": "6.138367"
+        },
+        {
+          "chunk_id": "idempotency#ttl",
+          "text": "Idempotency keys are stored for `24` hours from the first successful or failed request. Reusing the same key with a different request payload returns HTTP `409 Conflict`.",
+          "score": "5.898804"
+        }
+      ],
+      "answer": "`409 Conflict` indicates a duplicate unique key or an idempotency mismatch [error_codes#status-codes]. This also occurs when an idempotency key is reused with a different request payload [idempotency#ttl].",
+      "did_refuse": false,
+      "latency_ms": 0.26,
+      "cited_ids": [
+        "error_codes#status-codes",
+        "idempotency#ttl"
+      ],
+      "valid_ids": [
+        "error_codes#status-codes",
+        "idempotency#ttl"
+      ],
+      "hallucinated_ids": [],
+      "citation_validity": 1.0,
+      "citation_precision": 0.5,
+      "citation_recall": 1.0,
+      "has_hallucinated_citation": false,
+      "factual_correctness": 1.0,
+      "groundedness": 1.0
+    },
+    {
+      "id": "q-010",
+      "question": "How quickly must a webhook endpoint respond to avoid being treated as failed?",
+      "answerable": true,
+      "reference_answer": "A webhook endpoint must respond with a 2xx status code within 5 seconds.",
+      "context": "[webhooks#delivery]\nWebhook events are sent via HTTP `POST` with `Content-Type: application/json`. Your endpoint must respond with a `2xx` status code within `5` seconds.\n\n[authentication#api-keys]\nAll API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.\n\n[idempotency#ttl]\nIdempotency keys are stored for `24` hours from the first successful or failed request. Reusing the same key with a different request payload returns HTTP `409 Conflict`.",
+      "retrieved_chunks": [
+        {
+          "chunk_id": "webhooks#delivery",
+          "text": "Webhook events are sent via HTTP `POST` with `Content-Type: application/json`. Your endpoint must respond with a `2xx` status code within `5` seconds.",
+          "score": "11.310774"
+        },
+        {
+          "chunk_id": "authentication#api-keys",
+          "text": "All API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.",
+          "score": "2.385894"
+        },
+        {
+          "chunk_id": "idempotency#ttl",
+          "text": "Idempotency keys are stored for `24` hours from the first successful or failed request. Reusing the same key with a different request payload returns HTTP `409 Conflict`.",
+          "score": "2.274685"
+        }
+      ],
+      "answer": "Your webhook endpoint must return a `2xx` status code within **5 seconds** of receiving the event. [webhooks#delivery]",
+      "did_refuse": false,
+      "latency_ms": 0.19,
+      "cited_ids": [
+        "webhooks#delivery"
+      ],
+      "valid_ids": [
+        "webhooks#delivery"
+      ],
+      "hallucinated_ids": [],
+      "citation_validity": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "has_hallucinated_citation": false,
+      "factual_correctness": 1.0,
+      "groundedness": 0.95
+    },
+    {
+      "id": "q-011",
+      "question": "How is the X-Webhook-Signature header computed?",
+      "answerable": true,
+      "reference_answer": "It is an HMAC-SHA256 hex digest computed over <timestamp>.<raw_body> using your webhook signing secret.",
+      "context": "[webhooks#signatures]\nEach delivery includes an `X-Webhook-Signature` header containing an HMAC-SHA256 hex digest computed over `<timestamp>.<raw_body>` using your webhook signing secret. Verify the timestamp is within 5 minutes to prevent replay attacks.\n\n[idempotency#header]\nMutating `POST` requests accept an `Idempotency-Key` header (UUID or string up to 64 characters). Repeating the same key with the same body returns the original cached response.\n\n[file_uploads#checksums]\nClients may send an optional `X-Content-SHA256` header to verify upload integrity. A mismatch rejects the request with HTTP `422 Unprocessable Entity`.",
+      "retrieved_chunks": [
+        {
+          "chunk_id": "webhooks#signatures",
+          "text": "Each delivery includes an `X-Webhook-Signature` header containing an HMAC-SHA256 hex digest computed over `<timestamp>.<raw_body>` using your webhook signing secret. Verify the timestamp is within 5 minutes to prevent replay attacks.",
+          "score": "6.937099"
+        },
+        {
+          "chunk_id": "idempotency#header",
+          "text": "Mutating `POST` requests accept an `Idempotency-Key` header (UUID or string up to 64 characters). Repeating the same key with the same body returns the original cached response.",
+          "score": "2.611422"
+        },
+        {
+          "chunk_id": "file_uploads#checksums",
+          "text": "Clients may send an optional `X-Content-SHA256` header to verify upload integrity. A mismatch rejects the request with HTTP `422 Unprocessable Entity`.",
+          "score": "1.970879"
+        }
+      ],
+      "answer": "The `X-Webhook-Signature` header contains an HMAC-SHA256 hex digest computed over the string `<timestamp>.<raw_body>`, using your webhook signing secret as the key [webhooks#signatures].",
+      "did_refuse": false,
+      "latency_ms": 0.45,
+      "cited_ids": [
+        "webhooks#signatures"
+      ],
+      "valid_ids": [
+        "webhooks#signatures"
+      ],
+      "hallucinated_ids": [],
+      "citation_validity": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "has_hallucinated_citation": false,
+      "factual_correctness": 1.0,
+      "groundedness": 1.0
+    },
+    {
+      "id": "q-012",
+      "question": "What is the webhook retry backoff schedule and how many times are deliveries retried?",
+      "answerable": true,
+      "reference_answer": "Failed deliveries are retried up to 5 times at 1m, 5m, 30m, 2h, and 12h before moving to the dead-letter queue for 7 days.",
+      "context": "[webhooks#retries]\nFailed deliveries are retried up to `5` times with exponential backoff: `1m`, `5m`, `30m`, `2h`, and `12h`. After all attempts fail, the event is moved to the dead-letter queue for 7 days.\n\n[error_codes#server-errors]\n`500 Internal Server Error` and `503 Service Unavailable` are transient server errors. Clients should retry with exponential backoff.\n\n[sdk_retries#defaults]\nThe official Python SDK retries HTTP `429`, `500`, `502`, `503`, and `504` responses up to `3` times by default using jittered exponential backoff starting at `0.5` seconds.",
+      "retrieved_chunks": [
+        {
+          "chunk_id": "webhooks#retries",
+          "text": "Failed deliveries are retried up to `5` times with exponential backoff: `1m`, `5m`, `30m`, `2h`, and `12h`. After all attempts fail, the event is moved to the dead-letter queue for 7 days.",
+          "score": "9.697955"
+        },
+        {
+          "chunk_id": "error_codes#server-errors",
+          "text": "`500 Internal Server Error` and `503 Service Unavailable` are transient server errors. Clients should retry with exponential backoff.",
+          "score": "6.042044"
+        },
+        {
+          "chunk_id": "sdk_retries#defaults",
+          "text": "The official Python SDK retries HTTP `429`, `500`, `502`, `503`, and `504` responses up to `3` times by default using jittered exponential backoff starting at `0.5` seconds.",
+          "score": "4.473868"
+        }
+      ],
+      "answer": "Failed webhook deliveries are retried up to **5 times**, using an exponential backoff schedule of:",
+      "did_refuse": false,
+      "latency_ms": 0.13,
+      "cited_ids": [],
+      "valid_ids": [],
+      "hallucinated_ids": [],
+      "citation_validity": 0.0,
+      "citation_precision": 0.0,
+      "citation_recall": 0.0,
+      "has_hallucinated_citation": false,
+      "factual_correctness": 0.3,
+      "groundedness": 1.0
+    },
+    {
+      "id": "q-013",
+      "question": "How long are Idempotency-Key records stored?",
+      "answerable": true,
+      "reference_answer": "Idempotency keys are stored for 24 hours from the first request.",
+      "context": "[idempotency#ttl]\nIdempotency keys are stored for `24` hours from the first successful or failed request. Reusing the same key with a different request payload returns HTTP `409 Conflict`.\n\n[idempotency#header]\nMutating `POST` requests accept an `Idempotency-Key` header (UUID or string up to 64 characters). Repeating the same key with the same body returns the original cached response.\n\n[audit_logs#access]\nOnly keys with the `admin` scope can query `GET /v1/audit-logs`. Results are read-only and cannot be modified or deleted via the API.",
+      "retrieved_chunks": [
+        {
+          "chunk_id": "idempotency#ttl",
+          "text": "Idempotency keys are stored for `24` hours from the first successful or failed request. Reusing the same key with a different request payload returns HTTP `409 Conflict`.",
+          "score": "3.091991"
+        },
+        {
+          "chunk_id": "idempotency#header",
+          "text": "Mutating `POST` requests accept an `Idempotency-Key` header (UUID or string up to 64 characters). Repeating the same key with the same body returns the original cached response.",
+          "score": "3.024379"
+        },
+        {
+          "chunk_id": "audit_logs#access",
+          "text": "Only keys with the `admin` scope can query `GET /v1/audit-logs`. Results are read-only and cannot be modified or deleted via the API.",
+          "score": "0.0"
+        }
+      ],
+      "answer": "Idempotency keys are stored for **24 hours** from the first successful or failed request. [idempotency#ttl]",
+      "did_refuse": false,
+      "latency_ms": 0.08,
+      "cited_ids": [
+        "idempotency#ttl"
+      ],
+      "valid_ids": [
+        "idempotency#ttl"
+      ],
+      "hallucinated_ids": [],
+      "citation_validity": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "has_hallucinated_citation": false,
+      "factual_correctness": 1.0,
+      "groundedness": 1.0
+    },
+    {
+      "id": "q-014",
+      "question": "What happens if an identical idempotent request arrives while the first is still running?",
+      "answerable": true,
+      "reference_answer": "The API returns HTTP 409 Conflict with error code request_in_progress.",
+      "context": "[idempotency#concurrency]\nIf an identical idempotent request arrives while the first request is still processing, the API returns HTTP `409 Conflict` with error code `request_in_progress`.\n\n[idempotency#ttl]\nIdempotency keys are stored for `24` hours from the first successful or failed request. Reusing the same key with a different request payload returns HTTP `409 Conflict`.\n\n[sdk_retries#timeouts]\nThe default request timeout is `30` seconds. You can override both `timeout` and `max_retries` when initializing the client.",
+      "retrieved_chunks": [
+        {
+          "chunk_id": "idempotency#concurrency",
+          "text": "If an identical idempotent request arrives while the first request is still processing, the API returns HTTP `409 Conflict` with error code `request_in_progress`.",
+          "score": "23.715976"
+        },
+        {
+          "chunk_id": "idempotency#ttl",
+          "text": "Idempotency keys are stored for `24` hours from the first successful or failed request. Reusing the same key with a different request payload returns HTTP `409 Conflict`.",
+          "score": "4.646796"
+        },
+        {
+          "chunk_id": "sdk_retries#timeouts",
+          "text": "The default request timeout is `30` seconds. You can override both `timeout` and `max_retries` when initializing the client.",
+          "score": "1.682005"
+        }
+      ],
+      "answer": "The API returns HTTP `409 Conflict` with the error code `request_in_progress` [idempotency#concurrency].",
+      "did_refuse": false,
+      "latency_ms": 0.14,
+      "cited_ids": [
+        "idempotency#concurrency"
+      ],
+      "valid_ids": [
+        "idempotency#concurrency"
+      ],
+      "hallucinated_ids": [],
+      "citation_validity": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "has_hallucinated_citation": false,
+      "factual_correctness": 1.0,
+      "groundedness": 1.0
+    },
+    {
+      "id": "q-015",
+      "question": "How much notice is given before a deprecated API version is shut down?",
+      "answerable": true,
+      "reference_answer": "Deprecated versions receive at least 12 months of notice via email and Deprecation/Sunset headers.",
+      "context": "[versioning#deprecation]\nBreaking changes are only introduced in a new major version. Deprecated versions receive at least `12` months of notice via email and `Deprecation` / `Sunset` response headers before shutdown.\n\n[versioning#url-prefix]\nThe API uses path-based versioning such as `/v1/projects` and `/v2/projects`. The current stable version is `v1`.\n\n[rate_limits#handling-429]\nWhen a client exceeds its quota, the API returns HTTP `429 Too Many Requests` with a `Retry-After` header specifying how many seconds to wait before retrying.",
+      "retrieved_chunks": [
+        {
+          "chunk_id": "versioning#deprecation",
+          "text": "Breaking changes are only introduced in a new major version. Deprecated versions receive at least `12` months of notice via email and `Deprecation` / `Sunset` response headers before shutdown.",
+          "score": "9.697955"
+        },
+        {
+          "chunk_id": "versioning#url-prefix",
+          "text": "The API uses path-based versioning such as `/v1/projects` and `/v2/projects`. The current stable version is `v1`.",
+          "score": "4.813028"
+        },
+        {
+          "chunk_id": "rate_limits#handling-429",
+          "text": "When a client exceeds its quota, the API returns HTTP `429 Too Many Requests` with a `Retry-After` header specifying how many seconds to wait before retrying.",
+          "score": "4.476976"
+        }
+      ],
+      "answer": "Deprecated API versions receive **at least 12 months of notice** before shutdown, delivered via email as well as `Deprecation` / `Sunset` response headers [versioning#deprecation].",
+      "did_refuse": false,
+      "latency_ms": 0.12,
+      "cited_ids": [
+        "versioning#deprecation"
+      ],
+      "valid_ids": [
+        "versioning#deprecation"
+      ],
+      "hallucinated_ids": [],
+      "citation_validity": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "has_hallucinated_citation": false,
+      "factual_correctness": 1.0,
+      "groundedness": 1.0
+    },
+    {
+      "id": "q-016",
+      "question": "What is the minimum query length for text search using the q parameter?",
+      "answerable": true,
+      "reference_answer": "The minimum query length for text search is 2 characters.",
+      "context": "[filtering#search]\nText search uses the `q` parameter and performs case-insensitive substring matching on resource names and tags. Minimum query length is `2` characters.\n\n[filtering#sorting]\nUse the `sort` parameter with a leading minus for descending order (for example, `sort=-updated_at`). Unsupported sort fields return HTTP `400 Bad Request`.\n\n[authentication#api-keys]\nAll API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.",
+      "retrieved_chunks": [
+        {
+          "chunk_id": "filtering#search",
+          "text": "Text search uses the `q` parameter and performs case-insensitive substring matching on resource names and tags. Minimum query length is `2` characters.",
+          "score": "22.203516"
+        },
+        {
+          "chunk_id": "filtering#sorting",
+          "text": "Use the `sort` parameter with a leading minus for descending order (for example, `sort=-updated_at`). Unsupported sort fields return HTTP `400 Bad Request`.",
+          "score": "2.658684"
+        },
+        {
+          "chunk_id": "authentication#api-keys",
+          "text": "All API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.",
+          "score": "2.087973"
+        }
+      ],
+      "answer": "The minimum query length for text search using the `q` parameter is **2 characters** [filtering#search].",
+      "did_refuse": false,
+      "latency_ms": 0.12,
+      "cited_ids": [
+        "filtering#search"
+      ],
+      "valid_ids": [
+        "filtering#search"
+      ],
+      "hallucinated_ids": [],
+      "citation_validity": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "has_hallucinated_citation": false,
+      "factual_correctness": 1.0,
+      "groundedness": 1.0
+    },
+    {
+      "id": "q-017",
+      "question": "What is the maximum file size and supported MIME types for POST /v1/files?",
+      "answerable": true,
+      "reference_answer": "Maximum file size is 50 MB for application/pdf, text/plain, text/markdown, and application/json.",
+      "context": "[file_uploads#limits]\nUploads use `multipart/form-data` at `POST /v1/files`. The maximum file size is `50` MB per request. Supported MIME types are `application/pdf`, `text/plain`, `text/markdown`, and `application/json`.\n\n[pagination#cursor]\nList endpoints use cursor-based pagination. Pass `limit` (default `25`, maximum `100`) and `cursor` (opaque string from `next_cursor`) as query parameters.\n\n[webhooks#delivery]\nWebhook events are sent via HTTP `POST` with `Content-Type: application/json`. Your endpoint must respond with a `2xx` status code within `5` seconds.",
+      "retrieved_chunks": [
+        {
+          "chunk_id": "file_uploads#limits",
+          "text": "Uploads use `multipart/form-data` at `POST /v1/files`. The maximum file size is `50` MB per request. Supported MIME types are `application/pdf`, `text/plain`, `text/markdown`, and `application/json`.",
+          "score": "23.42588"
+        },
+        {
+          "chunk_id": "pagination#cursor",
+          "text": "List endpoints use cursor-based pagination. Pass `limit` (default `25`, maximum `100`) and `cursor` (opaque string from `next_cursor`) as query parameters.",
+          "score": "2.720902"
+        },
+        {
+          "chunk_id": "webhooks#delivery",
+          "text": "Webhook events are sent via HTTP `POST` with `Content-Type: application/json`. Your endpoint must respond with a `2xx` status code within `5` seconds.",
+          "score": "2.3267"
+        }
+      ],
+      "answer": "The maximum file size is **50 MB per request**, and the supported MIME types are:",
+      "did_refuse": false,
+      "latency_ms": 0.12,
+      "cited_ids": [],
+      "valid_ids": [],
+      "hallucinated_ids": [],
+      "citation_validity": 0.0,
+      "citation_precision": 0.0,
+      "citation_recall": 0.0,
+      "has_hallucinated_citation": false,
+      "factual_correctness": 0.5,
+      "groundedness": 1.0
+    },
+    {
+      "id": "q-018",
+      "question": "What status code is returned when X-Content-SHA256 does not match the uploaded file?",
+      "answerable": true,
+      "reference_answer": "HTTP 422 Unprocessable Entity is returned on a checksum mismatch.",
+      "context": "[webhooks#delivery]\nWebhook events are sent via HTTP `POST` with `Content-Type: application/json`. Your endpoint must respond with a `2xx` status code within `5` seconds.\n\n[file_uploads#checksums]\nClients may send an optional `X-Content-SHA256` header to verify upload integrity. A mismatch rejects the request with HTTP `422 Unprocessable Entity`.\n\n[error_codes#status-codes]\n`400 Bad Request` indicates invalid JSON or failed schema validation. `404 Not Found` means the resource does not exist or is outside the caller's workspace. `409 Conflict` signals a duplicate unique key or idempotency mismatch.",
+      "retrieved_chunks": [
+        {
+          "chunk_id": "webhooks#delivery",
+          "text": "Webhook events are sent via HTTP `POST` with `Content-Type: application/json`. Your endpoint must respond with a `2xx` status code within `5` seconds.",
+          "score": "4.985383"
+        },
+        {
+          "chunk_id": "file_uploads#checksums",
+          "text": "Clients may send an optional `X-Content-SHA256` header to verify upload integrity. A mismatch rejects the request with HTTP `422 Unprocessable Entity`.",
+          "score": "3.314269"
+        },
+        {
+          "chunk_id": "error_codes#status-codes",
+          "text": "`400 Bad Request` indicates invalid JSON or failed schema validation. `404 Not Found` means the resource does not exist or is outside the caller's workspace. `409 Conflict` signals a duplicate unique key or idempotency mismatch.",
+          "score": "3.275587"
+        }
+      ],
+      "answer": "A mismatch on the optional `X-Content-SHA256` header causes the request to be rejected with HTTP `422 Unprocessable Entity` [file_uploads#checksums].",
+      "did_refuse": false,
+      "latency_ms": 0.12,
+      "cited_ids": [
+        "file_uploads#checksums"
+      ],
+      "valid_ids": [
+        "file_uploads#checksums"
+      ],
+      "hallucinated_ids": [],
+      "citation_validity": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "has_hallucinated_citation": false,
+      "factual_correctness": 1.0,
+      "groundedness": 1.0
+    },
+    {
+      "id": "q-019",
+      "question": "Which HTTP status codes does the official Python SDK retry by default?",
+      "answerable": true,
+      "reference_answer": "It retries HTTP 429, 500, 502, 503, and 504 up to 3 times by default starting at 0.5 seconds.",
+      "context": "[sdk_retries#defaults]\nThe official Python SDK retries HTTP `429`, `500`, `502`, `503`, and `504` responses up to `3` times by default using jittered exponential backoff starting at `0.5` seconds.\n\n[webhooks#delivery]\nWebhook events are sent via HTTP `POST` with `Content-Type: application/json`. Your endpoint must respond with a `2xx` status code within `5` seconds.\n\n[error_codes#server-errors]\n`500 Internal Server Error` and `503 Service Unavailable` are transient server errors. Clients should retry with exponential backoff.",
+      "retrieved_chunks": [
+        {
+          "chunk_id": "sdk_retries#defaults",
+          "text": "The official Python SDK retries HTTP `429`, `500`, `502`, `503`, and `504` responses up to `3` times by default using jittered exponential backoff starting at `0.5` seconds.",
+          "score": "10.962417"
+        },
+        {
+          "chunk_id": "webhooks#delivery",
+          "text": "Webhook events are sent via HTTP `POST` with `Content-Type: application/json`. Your endpoint must respond with a `2xx` status code within `5` seconds.",
+          "score": "3.811667"
+        },
+        {
+          "chunk_id": "error_codes#server-errors",
+          "text": "`500 Internal Server Error` and `503 Service Unavailable` are transient server errors. Clients should retry with exponential backoff.",
+          "score": "3.481102"
+        }
+      ],
+      "answer": "The official Python SDK retries the following HTTP status codes by default:",
+      "did_refuse": false,
+      "latency_ms": 0.29,
+      "cited_ids": [],
+      "valid_ids": [],
+      "hallucinated_ids": [],
+      "citation_validity": 0.0,
+      "citation_precision": 0.0,
+      "citation_recall": 0.0,
+      "has_hallucinated_citation": false,
+      "factual_correctness": 0.1,
+      "groundedness": 0.8
+    },
+    {
+      "id": "q-020",
+      "question": "What is the maximum non-upload JSON request body size?",
+      "answerable": true,
+      "reference_answer": "Non-upload JSON request bodies are limited to 2 MB; larger payloads return HTTP 413 Payload Too Large.",
+      "context": "[quotas#payload-size]\nNon-upload JSON request bodies are limited to `2` MB. Larger payloads return HTTP `413 Payload Too Large`.\n\n[file_uploads#limits]\nUploads use `multipart/form-data` at `POST /v1/files`. The maximum file size is `50` MB per request. Supported MIME types are `application/pdf`, `text/plain`, `text/markdown`, and `application/json`.\n\n[idempotency#header]\nMutating `POST` requests accept an `Idempotency-Key` header (UUID or string up to 64 characters). Repeating the same key with the same body returns the original cached response.",
+      "retrieved_chunks": [
+        {
+          "chunk_id": "quotas#payload-size",
+          "text": "Non-upload JSON request bodies are limited to `2` MB. Larger payloads return HTTP `413 Payload Too Large`.",
+          "score": "7.1856"
+        },
+        {
+          "chunk_id": "file_uploads#limits",
+          "text": "Uploads use `multipart/form-data` at `POST /v1/files`. The maximum file size is `50` MB per request. Supported MIME types are `application/pdf`, `text/plain`, `text/markdown`, and `application/json`.",
+          "score": "7.110027"
+        },
+        {
+          "chunk_id": "idempotency#header",
+          "text": "Mutating `POST` requests accept an `Idempotency-Key` header (UUID or string up to 64 characters). Repeating the same key with the same body returns the original cached response.",
+          "score": "3.024379"
+        }
+      ],
+      "answer": "The maximum non-upload JSON request body size is **2 MB**. Requests exceeding this limit return HTTP `413 Payload Too Large` [quotas#payload-size].",
+      "did_refuse": false,
+      "latency_ms": 0.12,
+      "cited_ids": [
+        "quotas#payload-size"
+      ],
+      "valid_ids": [
+        "quotas#payload-size"
+      ],
+      "hallucinated_ids": [],
+      "citation_validity": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "has_hallucinated_citation": false,
+      "factual_correctness": 1.0,
+      "groundedness": 1.0
+    },
+    {
+      "id": "q-021",
+      "question": "How many concurrent evaluation jobs can run in a Standard workspace?",
+      "answerable": true,
+      "reference_answer": "Standard workspaces may run up to 5 concurrent evaluation jobs, with additional jobs queued in FIFO order.",
+      "context": "[quotas#concurrency]\nStandard workspaces may run up to `5` concurrent evaluation jobs. Additional jobs are queued automatically in FIFO order.\n\n[error_codes#status-codes]\n`400 Bad Request` indicates invalid JSON or failed schema validation. `404 Not Found` means the resource does not exist or is outside the caller's workspace. `409 Conflict` signals a duplicate unique key or idempotency mismatch.\n\n[audit_logs#retention]\nAudit logs are retained for `90` days on Standard plans and `365` days on Enterprise plans.",
+      "retrieved_chunks": [
+        {
+          "chunk_id": "quotas#concurrency",
+          "text": "Standard workspaces may run up to `5` concurrent evaluation jobs. Additional jobs are queued automatically in FIFO order.",
+          "score": "17.188805"
+        },
+        {
+          "chunk_id": "error_codes#status-codes",
+          "text": "`400 Bad Request` indicates invalid JSON or failed schema validation. `404 Not Found` means the resource does not exist or is outside the caller's workspace. `409 Conflict` signals a duplicate unique key or idempotency mismatch.",
+          "score": "2.574084"
+        },
+        {
+          "chunk_id": "audit_logs#retention",
+          "text": "Audit logs are retained for `90` days on Standard plans and `365` days on Enterprise plans.",
+          "score": "2.474887"
+        }
+      ],
+      "answer": "Standard workspaces may run up to **5** concurrent evaluation jobs; any additional jobs are queued automatically in FIFO order [quotas#concurrency].",
+      "did_refuse": false,
+      "latency_ms": 0.11,
+      "cited_ids": [
+        "quotas#concurrency"
+      ],
+      "valid_ids": [
+        "quotas#concurrency"
+      ],
+      "hallucinated_ids": [],
+      "citation_validity": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "has_hallucinated_citation": false,
+      "factual_correctness": 1.0,
+      "groundedness": 1.0
+    },
+    {
+      "id": "q-022",
+      "question": "How long are audit logs retained on Standard and Enterprise plans?",
+      "answerable": true,
+      "reference_answer": "Audit logs are retained for 90 days on Standard plans and 365 days on Enterprise plans.",
+      "context": "[audit_logs#retention]\nAudit logs are retained for `90` days on Standard plans and `365` days on Enterprise plans.\n\n[audit_logs#events]\nAudit logs record API key creation, revocation, role updates, dataset deletions, and webhook secret rotations. Each entry captures `actor_id`, `action`, `resource_id`, `ip_address`, and `timestamp`.\n\n[rate_limits#tiers]\nStandard keys allow `120` requests per minute per organization. Pro keys allow `600` requests per minute, and Enterprise quotas are configured per contract.",
+      "retrieved_chunks": [
+        {
+          "chunk_id": "audit_logs#retention",
+          "text": "Audit logs are retained for `90` days on Standard plans and `365` days on Enterprise plans.",
+          "score": "20.859816"
+        },
+        {
+          "chunk_id": "audit_logs#events",
+          "text": "Audit logs record API key creation, revocation, role updates, dataset deletions, and webhook secret rotations. Each entry captures `actor_id`, `action`, `resource_id`, `ip_address`, and `timestamp`.",
+          "score": "4.87176"
+        },
+        {
+          "chunk_id": "rate_limits#tiers",
+          "text": "Standard keys allow `120` requests per minute per organization. Pro keys allow `600` requests per minute, and Enterprise quotas are configured per contract.",
+          "score": "4.433295"
+        }
+      ],
+      "answer": "Audit logs are retained for **90 days** on Standard plans and **365 days** on Enterprise plans [audit_logs#retention].",
+      "did_refuse": false,
+      "latency_ms": 0.11,
+      "cited_ids": [
+        "audit_logs#retention"
+      ],
+      "valid_ids": [
+        "audit_logs#retention"
+      ],
+      "hallucinated_ids": [],
+      "citation_validity": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "has_hallucinated_citation": false,
+      "factual_correctness": 1.0,
+      "groundedness": 1.0
+    },
+    {
+      "id": "q-023",
+      "question": "Does the API support OAuth2 Device Authorization Grant for CLI login?",
+      "answerable": false,
+      "reference_answer": "",
+      "context": "[authentication#api-keys]\nAll API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.\n\n[error_codes#format]\nErrors return JSON with `error.code`, `error.message`, `error.request_id`, and optional `error.details`. Always include `request_id` when contacting support.\n\n[filtering#query-params]\nCollection endpoints support exact-match filters via query parameters such as `status=active` and date bounds via `created_after` and `created_before` in ISO 8601 UTC format.",
+      "retrieved_chunks": [
+        {
+          "chunk_id": "authentication#api-keys",
+          "text": "All API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.",
+          "score": "6.466028"
+        },
+        {
+          "chunk_id": "error_codes#format",
+          "text": "Errors return JSON with `error.code`, `error.message`, `error.request_id`, and optional `error.details`. Always include `request_id` when contacting support.",
+          "score": "2.720902"
+        },
+        {
+          "chunk_id": "filtering#query-params",
+          "text": "Collection endpoints support exact-match filters via query parameters such as `status=active` and date bounds via `created_after` and `created_before` in ISO 8601 UTC format.",
+          "score": "2.54241"
+        }
+      ],
+      "answer": "I cannot answer this based on the provided documentation.",
+      "did_refuse": true,
+      "latency_ms": 0.12,
+      "cited_ids": [],
+      "valid_ids": [],
+      "hallucinated_ids": [],
+      "citation_validity": 1.0,
+      "citation_precision": null,
+      "citation_recall": null,
+      "has_hallucinated_citation": false,
+      "factual_correctness": null,
+      "groundedness": null
+    },
+    {
+      "id": "q-024",
+      "question": "What is the monthly price per seat for the Enterprise plan?",
+      "answerable": false,
+      "reference_answer": "",
+      "context": "[rate_limits#tiers]\nStandard keys allow `120` requests per minute per organization. Pro keys allow `600` requests per minute, and Enterprise quotas are configured per contract.\n\n[quotas#projects]\nEach organization can create up to `20` projects on the Standard plan and `200` projects on the Pro plan. Exceeding the project limit returns HTTP `403 Forbidden`.\n\n[audit_logs#retention]\nAudit logs are retained for `90` days on Standard plans and `365` days on Enterprise plans.",
+      "retrieved_chunks": [
+        {
+          "chunk_id": "rate_limits#tiers",
+          "text": "Standard keys allow `120` requests per minute per organization. Pro keys allow `600` requests per minute, and Enterprise quotas are configured per contract.",
+          "score": "6.619597"
+        },
+        {
+          "chunk_id": "quotas#projects",
+          "text": "Each organization can create up to `20` projects on the Standard plan and `200` projects on the Pro plan. Exceeding the project limit returns HTTP `403 Forbidden`.",
+          "score": "4.462258"
+        },
+        {
+          "chunk_id": "audit_logs#retention",
+          "text": "Audit logs are retained for `90` days on Standard plans and `365` days on Enterprise plans.",
+          "score": "3.165355"
+        }
+      ],
+      "answer": "I cannot answer this based on the provided documentation.",
+      "did_refuse": true,
+      "latency_ms": 0.1,
+      "cited_ids": [],
+      "valid_ids": [],
+      "hallucinated_ids": [],
+      "citation_validity": 1.0,
+      "citation_precision": null,
+      "citation_recall": null,
+      "has_hallucinated_citation": false,
+      "factual_correctness": null,
+      "groundedness": null
+    },
+    {
+      "id": "q-025",
+      "question": "Which GraphQL subscription endpoint streams real-time job progress?",
+      "answerable": false,
+      "reference_answer": "",
+      "context": "[webhooks#delivery]\nWebhook events are sent via HTTP `POST` with `Content-Type: application/json`. Your endpoint must respond with a `2xx` status code within `5` seconds.\n\n[audit_logs#access]\nOnly keys with the `admin` scope can query `GET /v1/audit-logs`. Results are read-only and cannot be modified or deleted via the API.\n\n[audit_logs#events]\nAudit logs record API key creation, revocation, role updates, dataset deletions, and webhook secret rotations. Each entry captures `actor_id`, `action`, `resource_id`, `ip_address`, and `timestamp`.",
+      "retrieved_chunks": [
+        {
+          "chunk_id": "webhooks#delivery",
+          "text": "Webhook events are sent via HTTP `POST` with `Content-Type: application/json`. Your endpoint must respond with a `2xx` status code within `5` seconds.",
+          "score": "3.162695"
+        },
+        {
+          "chunk_id": "audit_logs#access",
+          "text": "Only keys with the `admin` scope can query `GET /v1/audit-logs`. Results are read-only and cannot be modified or deleted via the API.",
+          "score": "0.0"
+        },
+        {
+          "chunk_id": "audit_logs#events",
+          "text": "Audit logs record API key creation, revocation, role updates, dataset deletions, and webhook secret rotations. Each entry captures `actor_id`, `action`, `resource_id`, `ip_address`, and `timestamp`.",
+          "score": "0.0"
+        }
+      ],
+      "answer": "I cannot answer this based on the provided documentation.",
+      "did_refuse": true,
+      "latency_ms": 0.11,
+      "cited_ids": [],
+      "valid_ids": [],
+      "hallucinated_ids": [],
+      "citation_validity": 1.0,
+      "citation_precision": null,
+      "citation_recall": null,
+      "has_hallucinated_citation": false,
+      "factual_correctness": null,
+      "groundedness": null
+    },
+    {
+      "id": "q-026",
+      "question": "Can I upload video files in MP4 format through POST /v1/files?",
+      "answerable": false,
+      "reference_answer": "",
+      "context": "[file_uploads#limits]\nUploads use `multipart/form-data` at `POST /v1/files`. The maximum file size is `50` MB per request. Supported MIME types are `application/pdf`, `text/plain`, `text/markdown`, and `application/json`.\n\n[file_uploads#retention]\nTemporary upload artifacts expire after `30` days unless pinned to a dataset version.\n\n[file_uploads#checksums]\nClients may send an optional `X-Content-SHA256` header to verify upload integrity. A mismatch rejects the request with HTTP `422 Unprocessable Entity`.",
+      "retrieved_chunks": [
+        {
+          "chunk_id": "file_uploads#limits",
+          "text": "Uploads use `multipart/form-data` at `POST /v1/files`. The maximum file size is `50` MB per request. Supported MIME types are `application/pdf`, `text/plain`, `text/markdown`, and `application/json`.",
+          "score": "5.366676"
+        },
+        {
+          "chunk_id": "file_uploads#retention",
+          "text": "Temporary upload artifacts expire after `30` days unless pinned to a dataset version.",
+          "score": "3.165355"
+        },
+        {
+          "chunk_id": "file_uploads#checksums",
+          "text": "Clients may send an optional `X-Content-SHA256` header to verify upload integrity. A mismatch rejects the request with HTTP `422 Unprocessable Entity`.",
+          "score": "2.786102"
+        }
+      ],
+      "answer": "",
+      "did_refuse": true,
+      "latency_ms": 0.12,
+      "cited_ids": [],
+      "valid_ids": [],
+      "hallucinated_ids": [],
+      "citation_validity": 1.0,
+      "citation_precision": null,
+      "citation_recall": null,
+      "has_hallucinated_citation": false,
+      "factual_correctness": null,
+      "groundedness": null
+    },
+    {
+      "id": "q-027",
+      "question": "What is the SLA uptime percentage guaranteed for the Quantum plan?",
+      "answerable": false,
+      "reference_answer": "",
+      "context": "[quotas#projects]\nEach organization can create up to `20` projects on the Standard plan and `200` projects on the Pro plan. Exceeding the project limit returns HTTP `403 Forbidden`.\n\n[audit_logs#access]\nOnly keys with the `admin` scope can query `GET /v1/audit-logs`. Results are read-only and cannot be modified or deleted via the API.\n\n[audit_logs#events]\nAudit logs record API key creation, revocation, role updates, dataset deletions, and webhook secret rotations. Each entry captures `actor_id`, `action`, `resource_id`, `ip_address`, and `timestamp`.",
+      "retrieved_chunks": [
+        {
+          "chunk_id": "quotas#projects",
+          "text": "Each organization can create up to `20` projects on the Standard plan and `200` projects on the Pro plan. Exceeding the project limit returns HTTP `403 Forbidden`.",
+          "score": "4.462258"
+        },
+        {
+          "chunk_id": "audit_logs#access",
+          "text": "Only keys with the `admin` scope can query `GET /v1/audit-logs`. Results are read-only and cannot be modified or deleted via the API.",
+          "score": "0.0"
+        },
+        {
+          "chunk_id": "audit_logs#events",
+          "text": "Audit logs record API key creation, revocation, role updates, dataset deletions, and webhook secret rotations. Each entry captures `actor_id`, `action`, `resource_id`, `ip_address`, and `timestamp`.",
+          "score": "0.0"
+        }
+      ],
+      "answer": "I cannot answer this based on the provided documentation.",
+      "did_refuse": true,
+      "latency_ms": 0.1,
+      "cited_ids": [],
+      "valid_ids": [],
+      "hallucinated_ids": [],
+      "citation_validity": 1.0,
+      "citation_precision": null,
+      "citation_recall": null,
+      "has_hallucinated_citation": false,
+      "factual_correctness": null,
+      "groundedness": null
+    },
+    {
+      "id": "q-028",
+      "question": "Does the official Go SDK use circuit breakers on 503 responses?",
+      "answerable": false,
+      "reference_answer": "",
+      "context": "[sdk_retries#defaults]\nThe official Python SDK retries HTTP `429`, `500`, `502`, `503`, and `504` responses up to `3` times by default using jittered exponential backoff starting at `0.5` seconds.\n\n[pagination#response-shape]\nPaginated responses return `{ \"data\": [...], \"next_cursor\": \"...\", \"has_more\": true }`. When `has_more` is `false`, `next_cursor` is `null`.\n\n[sdk_retries#non-retryable]\nClient errors such as `400`, `401`, `403`, and `404` are never retried automatically by the SDK.",
+      "retrieved_chunks": [
+        {
+          "chunk_id": "sdk_retries#defaults",
+          "text": "The official Python SDK retries HTTP `429`, `500`, `502`, `503`, and `504` responses up to `3` times by default using jittered exponential backoff starting at `0.5` seconds.",
+          "score": "9.995877"
+        },
+        {
+          "chunk_id": "pagination#response-shape",
+          "text": "Paginated responses return `{ \"data\": [...], \"next_cursor\": \"...\", \"has_more\": true }`. When `has_more` is `false`, `next_cursor` is `null`.",
+          "score": "3.165355"
+        },
+        {
+          "chunk_id": "sdk_retries#non-retryable",
+          "text": "Client errors such as `400`, `401`, `403`, and `404` are never retried automatically by the SDK.",
+          "score": "3.165355"
+        }
+      ],
+      "answer": "",
+      "did_refuse": true,
+      "latency_ms": 0.11,
+      "cited_ids": [],
+      "valid_ids": [],
+      "hallucinated_ids": [],
+      "citation_validity": 1.0,
+      "citation_precision": null,
+      "citation_recall": null,
+      "has_hallucinated_citation": false,
+      "factual_correctness": null,
+      "groundedness": null
+    },
+    {
+      "id": "q-029",
+      "question": "How do I export audit logs directly to an AWS S3 bucket using KMS encryption?",
+      "answerable": false,
+      "reference_answer": "",
+      "context": "[audit_logs#retention]\nAudit logs are retained for `90` days on Standard plans and `365` days on Enterprise plans.\n\n[audit_logs#events]\nAudit logs record API key creation, revocation, role updates, dataset deletions, and webhook secret rotations. Each entry captures `actor_id`, `action`, `resource_id`, `ip_address`, and `timestamp`.\n\n[authentication#api-keys]\nAll API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.",
+      "retrieved_chunks": [
+        {
+          "chunk_id": "audit_logs#retention",
+          "text": "Audit logs are retained for `90` days on Standard plans and `365` days on Enterprise plans.",
+          "score": "6.33071"
+        },
+        {
+          "chunk_id": "audit_logs#events",
+          "text": "Audit logs record API key creation, revocation, role updates, dataset deletions, and webhook secret rotations. Each entry captures `actor_id`, `action`, `resource_id`, `ip_address`, and `timestamp`.",
+          "score": "4.87176"
+        },
+        {
+          "chunk_id": "authentication#api-keys",
+          "text": "All API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.",
+          "score": "2.087973"
+        }
+      ],
+      "answer": "I cannot answer this based on the provided documentation.",
+      "did_refuse": true,
+      "latency_ms": 0.13,
+      "cited_ids": [],
+      "valid_ids": [],
+      "hallucinated_ids": [],
+      "citation_validity": 1.0,
+      "citation_precision": null,
+      "citation_recall": null,
+      "has_hallucinated_citation": false,
+      "factual_correctness": null,
+      "groundedness": null
+    },
+    {
+      "id": "q-030",
+      "question": "What IPv6 CIDR range should I allowlist in my firewall for webhook deliveries?",
+      "answerable": false,
+      "reference_answer": "",
+      "context": "[webhooks#retries]\nFailed deliveries are retried up to `5` times with exponential backoff: `1m`, `5m`, `30m`, `2h`, and `12h`. After all attempts fail, the event is moved to the dead-letter queue for 7 days.\n\n[webhooks#delivery]\nWebhook events are sent via HTTP `POST` with `Content-Type: application/json`. Your endpoint must respond with a `2xx` status code within `5` seconds.\n\n[audit_logs#events]\nAudit logs record API key creation, revocation, role updates, dataset deletions, and webhook secret rotations. Each entry captures `actor_id`, `action`, `resource_id`, `ip_address`, and `timestamp`.",
+      "retrieved_chunks": [
+        {
+          "chunk_id": "webhooks#retries",
+          "text": "Failed deliveries are retried up to `5` times with exponential backoff: `1m`, `5m`, `30m`, `2h`, and `12h`. After all attempts fail, the event is moved to the dead-letter queue for 7 days.",
+          "score": "2.838193"
+        },
+        {
+          "chunk_id": "webhooks#delivery",
+          "text": "Webhook events are sent via HTTP `POST` with `Content-Type: application/json`. Your endpoint must respond with a `2xx` status code within `5` seconds.",
+          "score": "2.3267"
+        },
+        {
+          "chunk_id": "audit_logs#events",
+          "text": "Audit logs record API key creation, revocation, role updates, dataset deletions, and webhook secret rotations. Each entry captures `actor_id`, `action`, `resource_id`, `ip_address`, and `timestamp`.",
+          "score": "2.131717"
+        }
+      ],
+      "answer": "I cannot answer this based on the provided documentation.",
+      "did_refuse": true,
+      "latency_ms": 0.11,
+      "cited_ids": [],
+      "valid_ids": [],
+      "hallucinated_ids": [],
+      "citation_validity": 1.0,
+      "citation_precision": null,
+      "citation_recall": null,
+      "has_hallucinated_citation": false,
+      "factual_correctness": null,
+      "groundedness": null
+    }
+  ],
+  "stage_latency_ms": {
+    "rag_total_ms": 4.36,
+    "judge_total_ms": 271260.78,
+    "scoring_total_ms": 271376.78
+  }
+}

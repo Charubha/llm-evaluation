@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LLM Eval Dashboard</title>
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --card: #ffffff;
+      --border: #dbe3ef;
+      --text: #0f172a;
+      --muted: #64748b;
+      --blue: #2563eb;
+      --teal: #0d9488;
+      --amber: #d97706;
+      --green: #059669;
+      --red: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 32px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    h1 { margin: 0; font-size: 22px; }
+    .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    .links a {
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--blue);
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-left: 8px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .kpi-value { font-size: 26px; font-weight: 800; margin-top: 6px; }
+    .section { margin-bottom: 20px; }
+    .section h2 { font-size: 15px; margin: 0 0 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid #eef2f7; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .bar-row { display: grid; grid-template-columns: 180px 1fr 64px; gap: 10px; align-items: center; margin-bottom: 10px; font-size: 13px; }
+    .bar-track { background: #e2e8f0; border-radius: 999px; height: 12px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: var(--blue); }
+    .bar-fill.teal { background: var(--teal); }
+    .bar-fill.amber { background: var(--amber); }
+    .bar-fill.red { background: var(--red); }
+    .empty { text-align: center; padding: 36px 16px; color: var(--muted); }
+    code { background: #f1f5f9; padding: 2px 6px; border-radius: 5px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>LLM Evaluation &amp; Regression Dashboard</h1>
+      <div class="sub">Local offline UI · Powered by lm-evaluation-harness, Ragas &amp; FastAPI</div>
+    </div>
+    <div class="links">
+      <a href="/metrics" target="_blank">/metrics</a>
+      <a href="/runs" target="_blank">/runs (JSON)</a>
+      <a href="/docs" target="_blank">/docs</a>
+    </div>
+  </header>
+
+  <div id="content">
+    <div class="card empty">Loading runs…</div>
+  </div>
+
+  <script>
+    const fmt = (v, digits = 3) => (v === null || v === undefined ? "n/a" : Number(v).toFixed(digits));
+
+    async function load() {
+      const root = document.getElementById("content");
+      let runs = [];
+      try {
+        const res = await fetch("/runs");
+        runs = await res.json();
+      } catch (err) {
+        root.innerHTML = `<div class="card empty">Failed to load <code>/runs</code>: ${err}</div>`;
+        return;
+      }
+
+      if (!runs.length) {
+        root.innerHTML = `
+          <div class="card empty">
+            <h2 style="color:#0f172a;margin-top:0;">No evaluation runs yet</h2>
+            <p>Run <code>lm-eval run --config configs/job_baseline.yaml</code> and score it with:</p>
+            <p><code>python -m app.scorer --run-dir results/baseline --config-name baseline</code></p>
+            <p style="margin-top:12px;">Refresh this page once <code>results/&lt;run&gt;/scores.json</code> exists.</p>
+          </div>`;
+        return;
+      }
+
+      const latest = runs[0];
+      const s = latest.scores;
+
+      const bars = [
+        ["Factual Correctness", s.factual_correctness_mean, ""],
+        ["Groundedness", s.groundedness_mean, "teal"],
+        ["Citation Validity", s.citation_validity_rate, "teal"],
+        ["Citation Precision", s.citation_precision, ""],
+        ["Citation Recall", s.citation_recall, ""],
+        ["Refusal Recall", s.refusal_recall, "amber"],
+        ["False Refusal Rate", s.false_refusal_rate, "red"],
+        ["Hallucinated Citations", s.hallucinated_citation_rate, "red"],
+      ];
+
+      root.innerHTML = `
+        <div class="grid">
+          <div class="card"><div class="kpi-label">Latest Run</div><div class="kpi-value" style="font-size:17px;">${latest.config_name}</div><div class="sub">${latest.model}</div></div>
+          <div class="card"><div class="kpi-label">Factual Correctness</div><div class="kpi-value">${fmt(s.factual_correctness_mean)}</div></div>
+          <div class="card"><div class="kpi-label">Groundedness</div><div class="kpi-value">${fmt(s.groundedness_mean)}</div></div>
+          <div class="card"><div class="kpi-label">Citation Precision</div><div class="kpi-value">${fmt(s.citation_precision)}</div></div>
+          <div class="card"><div class="kpi-label">Refusal Recall</div><div class="kpi-value">${fmt(s.refusal_recall)}</div></div>
+          <div class="card"><div class="kpi-label">p95 Latency (ms)</div><div class="kpi-value">${fmt(s.p95_latency_ms, 1)}</div></div>
+          <div class="card"><div class="kpi-label">Avg Total Tokens</div><div class="kpi-value">${fmt(s.avg_total_tokens, 1)}</div></div>
+        </div>
+
+        <div class="card section">
+          <h2>Quality Breakdown — ${latest.run_id}</h2>
+          ${bars.map(([label, val, cls]) => {
+            const pct = val === null || val === undefined ? 0 : Math.max(0, Math.min(100, val * 100));
+            return `<div class="bar-row">
+              <span>${label}</span>
+              <div class="bar-track"><div class="bar-fill ${cls}" style="width:${pct}%"></div></div>
+              <span style="text-align:right;font-weight:700;">${fmt(val)}</span>
+            </div>`;
+          }).join("")}
+        </div>
+
+        <div class="card section">
+          <h2>Run History (${runs.length})</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Run ID</th><th>Model</th><th>RAG</th><th>Factual</th><th>Grounded</th>
+                <th>Cit. Prec.</th><th>Refusal Rec.</th><th>False Ref.</th><th>p95 ms</th><th>Tokens</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${runs.map(r => {
+                const m = r.scores;
+                return `<tr>
+                  <td><code>${r.run_id}</code></td>
+                  <td>${r.model}</td>
+                  <td>${r.rag_method}</td>
+                  <td>${fmt(m.factual_correctness_mean)}</td>
+                  <td>${fmt(m.groundedness_mean)}</td>
+                  <td>${fmt(m.citation_precision)}</td>
+                  <td>${fmt(m.refusal_recall)}</td>
+                  <td>${fmt(m.false_refusal_rate)}</td>
+                  <td>${fmt(m.p95_latency_ms, 1)}</td>
+                  <td>${fmt(m.avg_total_tokens, 1)}</td>
+                </tr>`;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>`;
+    }
+
+    load();
+  </script>
+</body>
+</html>

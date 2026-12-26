@@ -1,0 +1,14 @@
+# Candidate lm-evaluation-harness run config (tests prompt_v2 against baseline)
+model: local-chat-completions
+model_args:
+  base_url: https://api.inferway.ai/v1/chat/completions
+  model: qwen/qwen4-35b-a3b-uncensored
+  tokenized_requests: false
+tasks:
+  - api_docs_v1_prompt_v2
+include_path: ./tasks
+apply_chat_template: true
+num_fewshot: 0
+log_samples: true
+output_path: ./results/candidate
+use_cache: ./.cache/inferway

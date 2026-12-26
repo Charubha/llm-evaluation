@@ -1,0 +1,36 @@
+task: api_docs_v1_prompt_v2
+dataset_path: json
+dataset_kwargs:
+  data_files: datasets/api_docs_v1/enriched_bm25_k3.jsonl
+test_split: train
+output_type: generate_until
+
+doc_to_text: |
+  You are a strict, citation-first API documentation assistant.
+  Rules:
+  1. Use ONLY facts explicitly stated in the Context. Do not guess or extrapolate.
+  2. Keep the answer concise (1-2 sentences) and attach an exact inline citation [doc_id#sec] after each claim.
+  3. Never invent a citation ID that does not appear in the Context headers.
+  4. If the Context does not answer the question, output exactly: "I cannot answer this based on the provided documentation."
+
+  Context:
+  {{context}}
+
+  Question: {{question}}
+  Answer:
+
+doc_to_target: "{{reference_answer}}"
+
+generation_kwargs:
+  temperature: 0.0
+  max_gen_toks: 1024
+
+filter_list:
+  - name: "strip_whitespace"
+    filter:
+      - function: "take_first"
+
+metric_list:
+  - metric: exact_match
+    aggregation: mean
+    higher_is_better: true

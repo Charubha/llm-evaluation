@@ -1,0 +1,23 @@
+# CI Quality Gate thresholds used by src/app/comparator.py
+
+# Minimum acceptable absolute scores (higher is better)
+floors:
+  factual_correctness_mean: 0.70
+  groundedness_mean: 0.80
+  citation_precision: 0.80
+  citation_validity_rate: 0.90
+  refusal_recall: 0.80
+
+# Maximum allowed drop relative to baselines/main.json (negative delta)
+max_regression_delta:
+  factual_correctness_mean: -0.05
+  groundedness_mean: -0.03
+  citation_precision: -0.05
+  refusal_recall: -0.05
+
+# Maximum acceptable absolute ceilings (lower is better)
+ceilings:
+  false_refusal_rate: 0.15
+  hallucinated_citation_rate: 0.10
+  p95_latency_ms: 8000.0
+  avg_total_tokens: 2000.0

@@ -1,0 +1,15 @@
+# Fast PR CI smoke run (7 answerable + 3 unanswerable from dev_smoke.jsonl)
+# Keeps GitHub Actions fast and cheap while still verifying refusal recall.
+model: local-chat-completions
+model_args:
+  base_url: https://api.inferway.ai/v1/chat/completions
+  model: qwen/qwen4-35b-a3b-uncensored
+  tokenized_requests: false
+tasks:
+  - api_docs_v1_smoke
+include_path: ./tasks
+apply_chat_template: true
+num_fewshot: 0
+log_samples: true
+output_path: ./results/pr_smoke
+use_cache: ./.cache/inferway
