@@ -47,8 +47,8 @@ def _call_with_retry(
     client: OpenAI,
     model: str,
     prompt: str,
-    max_retries: int = 3,
-    base_delay: float = 1.0,
+    max_retries: int = 5,
+    base_delay: float = 1.5,
 ) -> tuple[str, int, int]:
     last_exc: Exception | None = None
     use_json_mode = True
@@ -76,7 +76,10 @@ def _call_with_retry(
                 continue
             last_exc = exc
             if attempt + 1 < max_retries:
-                time.sleep(base_delay * (2**attempt))
+                # Longer backoff on HTTP 429 so free-tier RPM windows (e.g. Gemini 15 RPM) reset
+                is_rate_limit = "429" in msg or "rate_limit" in msg or "quota" in msg
+                wait_s = min(35.0, (6.0 if is_rate_limit else base_delay) * (2**attempt))
+                time.sleep(wait_s)
     raise last_exc or RuntimeError("Judge call failed after retries")
 
 
@@ -242,6 +245,7 @@ def evaluate_factual_and_grounded(
     p_toks = 0
     c_toks = 0
 
+    judge_delay_s = 2.0 if "gemini" in (model or "").lower() else 0.0
     ans_total = sum(1 for r in records if r["answerable"] and r["reference_answer"] and not r.get("is_empty"))
     ans_done = 0
     for rec in records:
@@ -250,6 +254,8 @@ def evaluate_factual_and_grounded(
         if rec.get("is_empty"):
             per_sample[rec["id"]] = {"factual_correctness": None, "groundedness": None}
             continue
+        if ans_done > 0 and judge_delay_s > 0:
+            time.sleep(judge_delay_s)
         ans_done += 1
         if on_progress:
             on_progress(ans_done, ans_total, f"Judging {rec['id']} ({ans_done}/{ans_total})")

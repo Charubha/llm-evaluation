@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+import time
 from pathlib import Path
 
 import yaml
@@ -47,7 +48,10 @@ def main() -> None:
     reports: list[RunReport] = []
     errors: list[str] = []
 
-    for pid in active:
+    for idx, pid in enumerate(active):
+        if idx > 0 and judge and pid == judge.provider:
+            # Give the neutral judge's free-tier RPM window a breather before self-generation
+            time.sleep(8.0)
         spec = PROVIDERS[pid]
         target = BenchmarkTarget(
             label=f"ci_{pid}",
