@@ -1,4 +1,4 @@
-"""Baseline comparator and CI quality gate (exit 0 on pass, exit 1 on regression)."""
+"""Fail-closed baseline comparator and CI quality gate (exit 0 pass, exit 1 fail)."""
 
 from __future__ import annotations
 
@@ -16,10 +16,29 @@ def compare_reports(
     baseline: RunReport | None,
     candidate: RunReport,
     thresholds: dict,
+    fail_on_missing: bool = True,
 ) -> GateResult:
     checks: list[GateCheck] = []
     c_scores = candidate.scores.model_dump()
     b_scores = baseline.scores.model_dump() if baseline else {}
+    required = set(thresholds.get("required_metrics") or [])
+
+    # 0. Fail-closed check: required metrics must not be None
+    if fail_on_missing:
+        for metric in sorted(required):
+            if c_scores.get(metric) is None:
+                checks.append(
+                    GateCheck(
+                        metric=metric,
+                        rule="required",
+                        baseline=b_scores.get(metric),
+                        candidate=None,
+                        delta=None,
+                        threshold=0.0,
+                        passed=False,
+                        message=f"{metric} is missing (judge disabled or errored)",
+                    )
+                )
 
     # 1. Absolute floors (higher is better)
     for metric, floor in (thresholds.get("floors") or {}).items():
@@ -89,7 +108,7 @@ def compare_reports(
             )
         )
 
-    overall_passed = all(c.passed for c in checks) if checks else True
+    overall_passed = all(c.passed for c in checks) if checks else (not fail_on_missing)
     md = render_gate_markdown(
         overall_passed, baseline.run_id if baseline else None, candidate.run_id, checks
     )
@@ -132,6 +151,11 @@ def main() -> None:
     parser.add_argument("--candidate", type=Path, required=True)
     parser.add_argument("--thresholds", type=Path, default=Path("configs/thresholds.yaml"))
     parser.add_argument("--out-md", type=Path, default=None)
+    parser.add_argument(
+        "--allow-missing-judge",
+        action="store_true",
+        help="Skip missing required judge metrics instead of failing closed.",
+    )
     args = parser.parse_args()
 
     baseline = (
@@ -142,7 +166,9 @@ def main() -> None:
     candidate = RunReport.model_validate(json.loads(args.candidate.read_text(encoding="utf-8")))
     thresholds = yaml.safe_load(args.thresholds.read_text(encoding="utf-8")) or {}
 
-    result = compare_reports(baseline, candidate, thresholds)
+    result = compare_reports(
+        baseline, candidate, thresholds, fail_on_missing=not args.allow_missing_judge
+    )
     if args.out_md:
         args.out_md.parent.mkdir(parents=True, exist_ok=True)
         args.out_md.write_text(result.markdown_report, encoding="utf-8")

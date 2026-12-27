@@ -3,123 +3,199 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LLM Eval Dashboard</title>
+  <title>LLM Evaluation &amp; Regression Dashboard</title>
   <style>
     :root {
-      --bg: #f6f8fc;
-      --card: #ffffff;
-      --border: #dbe3ef;
-      --text: #0f172a;
-      --muted: #64748b;
-      --blue: #2563eb;
-      --teal: #0d9488;
-      --amber: #d97706;
-      --green: #059669;
-      --red: #dc2626;
+      --bg: #f6f8fc; --card: #ffffff; --border: #dbe3ef; --text: #0f172a;
+      --muted: #64748b; --blue: #2563eb; --teal: #0d9488; --amber: #d97706;
+      --green: #059669; --red: #dc2626;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 24px 32px;
-    }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
+    body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding: 22px 28px; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 12px; }
     h1 { margin: 0; font-size: 22px; }
-    .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
-    .links a {
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--blue);
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      padding: 6px 12px;
-      border-radius: 999px;
-      margin-left: 8px;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 14px;
-      margin-bottom: 20px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px 18px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
-    }
-    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
-    .kpi-value { font-size: 26px; font-weight: 800; margin-top: 6px; }
-    .section { margin-bottom: 20px; }
-    .section h2 { font-size: 15px; margin: 0 0 12px; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid #eef2f7; }
-    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
-    .bar-row { display: grid; grid-template-columns: 180px 1fr 64px; gap: 10px; align-items: center; margin-bottom: 10px; font-size: 13px; }
-    .bar-track { background: #e2e8f0; border-radius: 999px; height: 12px; overflow: hidden; }
+    .sub { color: var(--muted); font-size: 13px; margin-top: 3px; }
+    nav a { text-decoration: none; font-size: 13px; font-weight: 600; color: var(--blue); background: #eff6ff; border: 1px solid #bfdbfe; padding: 6px 12px; border-radius: 999px; margin-left: 6px; }
+    nav a.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .mode-banner { background: #ecfeff; border: 1px solid #a5f3fc; color: #155e75; padding: 8px 14px; border-radius: 10px; font-size: 12.5px; margin-bottom: 16px; display: none; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 15px 17px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03); }
+    .kpi-label { font-size: 11.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-value { font-size: 24px; font-weight: 800; margin-top: 5px; }
+    .delta { font-size: 12px; font-weight: 700; margin-top: 4px; }
+    .d-pos { color: var(--green); }
+    .d-neg { color: var(--red); }
+    .d-flat { color: var(--muted); }
+    .section { margin-bottom: 18px; }
+    .section h2 { font-size: 15px; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #f1f5f9; color: #334155; }
+    .b-answered { background: #dcfce7; color: #166534; }
+    .b-refused { background: #fef3c7; color: #92400e; }
+    .b-empty { background: #fee2e2; color: #991b1b; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid #eef2f7; vertical-align: top; }
+    th { font-size: 10.8px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .bar-row { display: grid; grid-template-columns: 205px 1fr 64px; gap: 10px; align-items: center; margin-bottom: 9px; font-size: 13px; }
+    .bar-track { background: #e2e8f0; border-radius: 999px; height: 11px; overflow: hidden; }
     .bar-fill { height: 100%; border-radius: 999px; background: var(--blue); }
     .bar-fill.teal { background: var(--teal); }
     .bar-fill.amber { background: var(--amber); }
     .bar-fill.red { background: var(--red); }
+    .filters { display: flex; flex-wrap: wrap; gap: 6px; }
+    .fbtn { border: 1px solid var(--border); background: #fff; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; color: #334155; }
+    .fbtn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
     .empty { text-align: center; padding: 36px 16px; color: var(--muted); }
-    code { background: #f1f5f9; padding: 2px 6px; border-radius: 5px; font-size: 12px; }
+    code { background: #f1f5f9; padding: 2px 6px; border-radius: 5px; font-size: 11.8px; }
+    .two-col { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 16px; margin-bottom: 18px; }
+    @media (max-width: 980px) { .two-col { grid-template-columns: 1fr; } }
+    .scroll-x { overflow-x: auto; }
   </style>
 </head>
 <body>
   <header>
     <div>
       <h1>LLM Evaluation &amp; Regression Dashboard</h1>
-      <div class="sub">Local offline UI · Powered by lm-evaluation-harness, Ragas &amp; FastAPI</div>
+      <div class="sub">EleutherAI/lm-evaluation-harness · Inferway API · Ragas / JSON Judge · Prometheus</div>
     </div>
-    <div class="links">
-      <a href="/metrics" target="_blank">/metrics</a>
-      <a href="/runs" target="_blank">/runs (JSON)</a>
-      <a href="/docs" target="_blank">/docs</a>
-    </div>
+    <nav id="nav">
+      <a href="/playground" id="nav-pg">Playground</a>
+      <a href="/dashboard" class="active">Dashboard</a>
+      <a href="/metrics" target="_blank" id="nav-m">/metrics</a>
+      <a href="/docs" target="_blank" id="nav-d">/docs</a>
+    </nav>
   </header>
+
+  <div id="staticBanner" class="mode-banner">
+    Showing static snapshot exported from CI/local runs (<strong>GitHub Pages mode</strong>). Run <code>uvicorn app.api:app --port 8000</code> locally for live <code>/playground</code> inference and Prometheus <code>/metrics</code>.
+  </div>
 
   <div id="content">
     <div class="card empty">Loading runs…</div>
   </div>
 
   <script>
-    const fmt = (v, digits = 3) => (v === null || v === undefined ? "n/a" : Number(v).toFixed(digits));
+    const STATIC_URL = window.STATIC_DATA_URL || null;
+    const esc = (s) => String(s ?? "")
+      .replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+    const fmt = (v, d = 3) => (v === null || v === undefined ? "n/a" : Number(v).toFixed(d));
+    const fmtDelta = (cand, base, higherBetter = true) => {
+      if (cand === null || cand === undefined || base === null || base === undefined) return "";
+      const diff = Number(cand) - Number(base);
+      if (Math.abs(diff) < 0.0005) return `<div class="delta d-flat">±0.000 vs baseline</div>`;
+      const good = higherBetter ? diff > 0 : diff < 0;
+      return `<div class="delta ${good ? "d-pos" : "d-neg"}">${diff > 0 ? "+" : ""}${diff.toFixed(3)} vs baseline</div>`;
+    };
 
-    async function load() {
+    let ALL_RUNS = [];
+    let SAMPLE_FILTER = "all";
+
+    function renderTrendSvg(runs) {
+      const ordered = [...runs].reverse();
+      if (ordered.length < 2) {
+        return `<div class="empty" style="padding:28px 8px;">Add at least 2 runs to render trend lines.</div>`;
+      }
+      const w = 520, h = 210, padL = 36, padR = 16, padT = 18, padB = 34;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
+      const xFor = (i) => padL + (i / (ordered.length - 1)) * plotW;
+      const yFor = (v) => padT + (1 - Math.max(0, Math.min(1, v))) * plotH;
+      const series = [
+        ["Factual", "factual_correctness_mean", "#2563eb"],
+        ["Grounded", "groundedness_mean", "#0d9488"],
+        ["Cit. Prec.", "citation_precision", "#7c3aed"],
+        ["Refusal", "refusal_recall", "#d97706"],
+      ];
+      const grid = [0, 0.25, 0.5, 0.75, 1].map(v =>
+        `<line x1="${padL}" y1="${yFor(v)}" x2="${w - padR}" y2="${yFor(v)}" stroke="#e2e8f0" stroke-width="1"/>
+         <text x="${padL - 6}" y="${yFor(v) + 4}" text-anchor="end" font-size="10" fill="#64748b">${v.toFixed(2)}</text>`
+      ).join("");
+      const lines = series.map(([, key, color]) => {
+        const pts = ordered.map((r, i) => [i, r.scores[key]]).filter(([, v]) => v !== null && v !== undefined);
+        if (pts.length < 2) return "";
+        const d = pts.map(([i, v], idx) => `${idx === 0 ? "M" : "L"}${xFor(i).toFixed(1)},${yFor(v).toFixed(1)}`).join(" ");
+        const dots = pts.map(([i, v]) => `<circle cx="${xFor(i).toFixed(1)}" cy="${yFor(v).toFixed(1)}" r="3.5" fill="${color}"/>`).join("");
+        return `<path d="${d}" fill="none" stroke="${color}" stroke-width="2.2"/>${dots}`;
+      }).join("");
+      const xLabels = ordered.map((r, i) =>
+        `<text x="${xFor(i)}" y="${h - 10}" text-anchor="middle" font-size="9.5" fill="#64748b">${esc((r.config_name || "").slice(0, 14))}</text>`
+      ).join("");
+      const legend = series.map(([label, , color]) =>
+        `<span style="font-size:11.5px;margin-right:12px;"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${color};margin-right:4px;"></span>${label}</span>`
+      ).join("");
+      return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}">${grid}${lines}${xLabels}</svg><div style="margin-top:4px;">${legend}</div>`;
+    }
+
+    function sampleStatus(row) {
+      if (row.status) return row.status;
+      if (!String(row.answer ?? "").trim()) return "empty_truncated";
+      return row.did_refuse ? "refused" : "answered";
+    }
+
+    function filterSamples(samples, filter) {
+      return (samples || []).filter(r => {
+        const st = sampleStatus(r);
+        if (filter === "empty") return st === "empty_truncated";
+        if (filter === "false_refusal") return r.answerable && st === "refused";
+        if (filter === "hallucinated") return Boolean(r.has_hallucinated_citation);
+        if (filter === "low_grounded") return r.groundedness !== null && r.groundedness !== undefined && r.groundedness < 0.8;
+        return true;
+      });
+    }
+
+    function renderExplorer(latest) {
+      const filtered = filterSamples(latest.per_sample, SAMPLE_FILTER);
+      const chips = [
+        ["all", `All (${(latest.per_sample || []).length})`],
+        ["empty", `Empty/Truncated (${filterSamples(latest.per_sample, "empty").length})`],
+        ["false_refusal", `False Refusals (${filterSamples(latest.per_sample, "false_refusal").length})`],
+        ["hallucinated", `Hallucinated Cit. (${filterSamples(latest.per_sample, "hallucinated").length})`],
+        ["low_grounded", `Low Groundedness (${filterSamples(latest.per_sample, "low_grounded").length})`],
+      ];
+      const rowsHtml = filtered.length ? filtered.map(r => {
+        const st = sampleStatus(r);
+        const bcls = st === "answered" ? "b-answered" : (st === "refused" ? "b-refused" : "b-empty");
+        return `<tr>
+          <td><code>${esc(r.id)}</code><div class="sub">${r.answerable ? "answerable" : "unanswerable"}</div></td>
+          <td><span class="badge ${bcls}">${esc(st)}</span></td>
+          <td style="max-width:260px;">${esc(r.question)}</td>
+          <td style="max-width:340px;">${esc(r.answer || "(empty response)")}</td>
+          <td>${fmt(r.factual_correctness, 2)} / ${fmt(r.groundedness, 2)}</td>
+          <td><code>${esc((r.cited_ids || []).join(", ") || "none")}</code></td>
+        </tr>`;
+      }).join("") : `<tr><td colspan="6" class="empty">No samples match this filter.</td></tr>`;
+
+      return `
+        <div class="card section">
+          <h2>
+            <span>Per-Sample Explorer — ${esc(latest.run_id)}</span>
+            <div class="filters">
+              ${chips.map(([k, lbl]) => `<button class="fbtn ${SAMPLE_FILTER === k ? "active" : ""}" onclick="setFilter('${k}')">${esc(lbl)}</button>`).join("")}
+            </div>
+          </h2>
+          <div class="scroll-x">
+            <table>
+              <thead><tr><th>ID</th><th>Status</th><th>Question</th><th>Answer</th><th>Fact / Grd</th><th>Citations</th></tr></thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        </div>`;
+    }
+
+    window.setFilter = (f) => { SAMPLE_FILTER = f; render(); };
+
+    function render() {
       const root = document.getElementById("content");
-      let runs = [];
-      try {
-        const res = await fetch("/runs");
-        runs = await res.json();
-      } catch (err) {
-        root.innerHTML = `<div class="card empty">Failed to load <code>/runs</code>: ${err}</div>`;
+      if (!ALL_RUNS.length) {
+        root.innerHTML = `<div class="card empty"><h2 style="color:#0f172a;margin-top:0;">No evaluation runs yet</h2><p>Run <code>lm-eval run --config configs/job_baseline.yaml</code> and score with <code>python -m app.scorer</code>.</p></div>`;
         return;
       }
-
-      if (!runs.length) {
-        root.innerHTML = `
-          <div class="card empty">
-            <h2 style="color:#0f172a;margin-top:0;">No evaluation runs yet</h2>
-            <p>Run <code>lm-eval run --config configs/job_baseline.yaml</code> and score it with:</p>
-            <p><code>python -m app.scorer --run-dir results/baseline --config-name baseline</code></p>
-            <p style="margin-top:12px;">Refresh this page once <code>results/&lt;run&gt;/scores.json</code> exists.</p>
-          </div>`;
-        return;
-      }
-
-      const latest = runs[0];
+      const latest = ALL_RUNS[0];
+      const base = ALL_RUNS.length > 1 ? ALL_RUNS[ALL_RUNS.length - 1] : null;
       const s = latest.scores;
+      const bs = base ? base.scores : {};
+      const emptyRate = s.empty_response_rate ?? (latest.per_sample ? filterSamples(latest.per_sample, "empty").length / Math.max(1, latest.per_sample.length) : 0);
+      const genLatText = s.p95_latency_ms !== null && s.p95_latency_ms !== undefined ? `${fmt(s.p95_latency_ms, 1)} ms` : "n/a";
+      const retLatText = s.p95_retrieval_latency_ms !== null && s.p95_retrieval_latency_ms !== undefined ? `${fmt(s.p95_retrieval_latency_ms, 2)} ms` : "n/a";
 
       const bars = [
         ["Factual Correctness", s.factual_correctness_mean, ""],
@@ -128,63 +204,78 @@
         ["Citation Precision", s.citation_precision, ""],
         ["Citation Recall", s.citation_recall, ""],
         ["Refusal Recall", s.refusal_recall, "amber"],
-        ["False Refusal Rate", s.false_refusal_rate, "red"],
+        ["False Refusal (semantic)", s.false_refusal_rate, "red"],
+        ["Empty / Truncated Rate", emptyRate, "red"],
         ["Hallucinated Citations", s.hallucinated_citation_rate, "red"],
       ];
 
       root.innerHTML = `
         <div class="grid">
-          <div class="card"><div class="kpi-label">Latest Run</div><div class="kpi-value" style="font-size:17px;">${latest.config_name}</div><div class="sub">${latest.model}</div></div>
-          <div class="card"><div class="kpi-label">Factual Correctness</div><div class="kpi-value">${fmt(s.factual_correctness_mean)}</div></div>
-          <div class="card"><div class="kpi-label">Groundedness</div><div class="kpi-value">${fmt(s.groundedness_mean)}</div></div>
-          <div class="card"><div class="kpi-label">Citation Precision</div><div class="kpi-value">${fmt(s.citation_precision)}</div></div>
-          <div class="card"><div class="kpi-label">Refusal Recall</div><div class="kpi-value">${fmt(s.refusal_recall)}</div></div>
-          <div class="card"><div class="kpi-label">p95 Latency (ms)</div><div class="kpi-value">${fmt(s.p95_latency_ms, 1)}</div></div>
-          <div class="card"><div class="kpi-label">Avg Total Tokens</div><div class="kpi-value">${fmt(s.avg_total_tokens, 1)}</div></div>
+          <div class="card"><div class="kpi-label">Latest Run</div><div class="kpi-value" style="font-size:16px;">${esc(latest.config_name)}</div><div class="sub">${esc(latest.model)}</div></div>
+          <div class="card"><div class="kpi-label">Factual Correctness</div><div class="kpi-value">${fmt(s.factual_correctness_mean)}</div>${fmtDelta(s.factual_correctness_mean, bs.factual_correctness_mean, true)}</div>
+          <div class="card"><div class="kpi-label">Groundedness</div><div class="kpi-value">${fmt(s.groundedness_mean)}</div>${fmtDelta(s.groundedness_mean, bs.groundedness_mean, true)}</div>
+          <div class="card"><div class="kpi-label">Citation Precision</div><div class="kpi-value">${fmt(s.citation_precision)}</div>${fmtDelta(s.citation_precision, bs.citation_precision, true)}</div>
+          <div class="card"><div class="kpi-label">Refusal Recall</div><div class="kpi-value">${fmt(s.refusal_recall)}</div>${fmtDelta(s.refusal_recall, bs.refusal_recall, true)}</div>
+          <div class="card"><div class="kpi-label">Empty / Truncated</div><div class="kpi-value">${fmt(emptyRate)}</div><div class="sub">Judge: ${esc(s.judge_backend || "unknown")}</div></div>
+          <div class="card"><div class="kpi-label">Gen / Ret p95</div><div class="kpi-value" style="font-size:18px;">${esc(genLatText)}</div><div class="sub">BM25 ret: ${esc(retLatText)}</div></div>
+          <div class="card"><div class="kpi-label">Avg Tokens</div><div class="kpi-value">${fmt(s.avg_total_tokens, 1)}</div><div class="sub">${s.candidate_tokens_recorded ? "cand + judge" : "judge only"}</div></div>
         </div>
 
-        <div class="card section">
-          <h2>Quality Breakdown — ${latest.run_id}</h2>
-          ${bars.map(([label, val, cls]) => {
-            const pct = val === null || val === undefined ? 0 : Math.max(0, Math.min(100, val * 100));
-            return `<div class="bar-row">
-              <span>${label}</span>
-              <div class="bar-track"><div class="bar-fill ${cls}" style="width:${pct}%"></div></div>
-              <span style="text-align:right;font-weight:700;">${fmt(val)}</span>
-            </div>`;
-          }).join("")}
+        <div class="two-col">
+          <div class="card">
+            <h2 style="margin-top:0;">Quality Breakdown — ${esc(latest.run_id)}</h2>
+            ${bars.map(([label, val, cls]) => {
+              const pct = val === null || val === undefined ? 0 : Math.max(0, Math.min(100, val * 100));
+              return `<div class="bar-row"><span>${esc(label)}</span><div class="bar-track"><div class="bar-fill ${cls}" style="width:${pct}%"></div></div><span style="text-align:right;font-weight:700;">${fmt(val)}</span></div>`;
+            }).join("")}
+          </div>
+          <div class="card">
+            <h2 style="margin-top:0;">Trend Across Runs (${ALL_RUNS.length})</h2>
+            ${renderTrendSvg(ALL_RUNS)}
+          </div>
         </div>
 
-        <div class="card section">
-          <h2>Run History (${runs.length})</h2>
+        <div class="card section scroll-x">
+          <h2>Run History (${ALL_RUNS.length}) <span class="badge">Judge errors: ${esc(s.judge_error_count ?? 0)}</span></h2>
           <table>
-            <thead>
-              <tr>
-                <th>Run ID</th><th>Model</th><th>RAG</th><th>Factual</th><th>Grounded</th>
-                <th>Cit. Prec.</th><th>Refusal Rec.</th><th>False Ref.</th><th>p95 ms</th><th>Tokens</th>
-              </tr>
-            </thead>
+            <thead><tr><th>Run ID</th><th>Model</th><th>Judge</th><th>Factual</th><th>Grounded</th><th>Cit. Prec.</th><th>Refusal</th><th>False Ref.</th><th>Empty</th><th>Tokens</th></tr></thead>
             <tbody>
-              ${runs.map(r => {
+              ${ALL_RUNS.map(r => {
                 const m = r.scores;
+                const er = m.empty_response_rate ?? (r.per_sample ? filterSamples(r.per_sample, "empty").length / Math.max(1, r.per_sample.length) : 0);
                 return `<tr>
-                  <td><code>${r.run_id}</code></td>
-                  <td>${r.model}</td>
-                  <td>${r.rag_method}</td>
+                  <td><code>${esc(r.run_id)}</code></td>
+                  <td>${esc(r.model)}</td>
+                  <td><code>${esc(m.judge_backend || "unknown")}</code></td>
                   <td>${fmt(m.factual_correctness_mean)}</td>
                   <td>${fmt(m.groundedness_mean)}</td>
                   <td>${fmt(m.citation_precision)}</td>
                   <td>${fmt(m.refusal_recall)}</td>
                   <td>${fmt(m.false_refusal_rate)}</td>
-                  <td>${fmt(m.p95_latency_ms, 1)}</td>
+                  <td>${fmt(er)}</td>
                   <td>${fmt(m.avg_total_tokens, 1)}</td>
                 </tr>`;
               }).join("")}
             </tbody>
           </table>
-        </div>`;
+        </div>
+
+        ${renderExplorer(latest)}`;
     }
 
+    async function load() {
+      if (STATIC_URL) {
+        document.getElementById("staticBanner").style.display = "block";
+        document.getElementById("nav").innerHTML = `<a href="./" class="active">Dashboard (Static)</a><a href="https://github.com/Charubha/llm-evaluation" target="_blank">GitHub Repo</a>`;
+      }
+      try {
+        const res = await fetch(STATIC_URL || "/runs");
+        ALL_RUNS = await res.json();
+        render();
+      } catch (err) {
+        document.getElementById("content").innerHTML = `<div class="card empty">Failed to load runs: ${esc(err)}</div>`;
+      }
+    }
     load();
   </script>
 </body>

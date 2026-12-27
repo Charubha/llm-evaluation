@@ -1,9 +1,10 @@
 """Post-run scorer merging lm-evaluation-harness outputs with the 4 trust checks.
 
-Reads `samples_*.jsonl` produced by `lm-eval --log_samples` (or any JSONL with
-`id` + `answer`), joins with the enriched RAG dataset, runs citation accuracy,
-2x2 refusal matrix, and optional Ragas/Inferway judge scoring, and writes
-`scores.json` + `summary.md`.
+Key integrity guarantees:
+- Empty/truncated responses are tracked via `empty_response_rate` (NEVER as refusals).
+- BM25 retrieval time is stored in `avg_retrieval_latency_ms` / `p95_retrieval_latency_ms`.
+- `avg_latency_ms` / `p95_latency_ms` stay `None` unless real HTTP latency was recorded.
+- Judge backend (`ragas`, `openai_json_judge`, `disabled`, `unconfigured`) is always explicit.
 """
 
 from __future__ import annotations
@@ -22,7 +23,12 @@ from dotenv import load_dotenv
 
 from app.evaluators.citation_eval import aggregate_citation_metrics, score_citation_sample
 from app.evaluators.ragas_eval import evaluate_factual_and_grounded
-from app.evaluators.refusal_eval import aggregate_refusal_metrics, detect_refusal
+from app.evaluators.refusal_eval import (
+    aggregate_refusal_metrics,
+    classify_response_status,
+    detect_refusal,
+    is_empty_response,
+)
 from app.rag_prep import sha256_file
 from app.schemas import MetricScores, RunReport
 
@@ -51,7 +57,6 @@ def _find_latest(directory: Path, pattern: str) -> Path | None:
 
 
 def _extract_lm_eval_response(row: dict[str, Any]) -> str:
-    """Support both lm-eval `samples_*.jsonl` and simple `{"id", "answer"}` files."""
     if "answer" in row and isinstance(row["answer"], str):
         return row["answer"]
     filtered = row.get("filtered_resps")
@@ -86,6 +91,7 @@ def score_run(
     model_name: str = "unknown",
     task_name: str = "api_docs_v1",
     use_judge: bool = True,
+    backend_preference: str = "auto",
     lm_eval_results_path: Path | None = None,
 ) -> RunReport:
     t_start = time.perf_counter()
@@ -95,20 +101,31 @@ def score_run(
 
     raw_samples = _load_jsonl(samples_path)
     joined: list[dict[str, Any]] = []
-    latencies: list[float] = []
-    prompt_tokens = 0
-    completion_tokens = 0
+    retrieval_latencies: list[float] = []
+    generation_latencies: list[float] = []
+    cand_prompt_tokens = 0
+    cand_completion_tokens = 0
+    cand_tokens_seen = False
 
     for row in raw_samples:
         doc = row.get("doc") if isinstance(row.get("doc"), dict) else row
         rec = by_id.get(doc.get("id")) or by_question.get((doc.get("question") or "").strip())
         if rec is None:
             continue
+
         answer = _extract_lm_eval_response(row)
-        latency = float(row.get("latency_ms", rec.get("retrieval_latency_ms", 0.0)))
-        latencies.append(latency)
-        prompt_tokens += int(row.get("prompt_tokens", 0) or 0)
-        completion_tokens += int(row.get("completion_tokens", 0) or 0)
+        ret_ms = float(rec.get("retrieval_latency_ms", 0.0))
+        retrieval_latencies.append(ret_ms)
+
+        gen_ms: float | None = None
+        if "latency_ms" in row and row["latency_ms"] is not None:
+            gen_ms = round(float(row["latency_ms"]), 2)
+            generation_latencies.append(gen_ms)
+
+        if "prompt_tokens" in row or "completion_tokens" in row:
+            cand_tokens_seen = True
+            cand_prompt_tokens += int(row.get("prompt_tokens", 0) or 0)
+            cand_completion_tokens += int(row.get("completion_tokens", 0) or 0)
 
         citation = score_citation_sample(
             answer=answer,
@@ -116,7 +133,10 @@ def score_run(
             gold_doc_ids=rec.get("gold_doc_ids", []),
             answerable=rec["answerable"],
         )
+        is_empty = is_empty_response(answer)
         did_refuse = detect_refusal(answer)
+        status = classify_response_status(answer)
+
         joined.append(
             {
                 "id": rec["id"],
@@ -126,8 +146,11 @@ def score_run(
                 "context": rec.get("context", ""),
                 "retrieved_chunks": rec.get("retrieved_chunks", []),
                 "answer": answer,
+                "status": status,
+                "is_empty": is_empty,
                 "did_refuse": did_refuse,
-                "latency_ms": round(latency, 2),
+                "retrieval_latency_ms": round(ret_ms, 2),
+                "latency_ms": gen_ms,
                 **citation,
             }
         )
@@ -136,7 +159,11 @@ def score_run(
     ref_agg = aggregate_refusal_metrics(joined)
 
     t_judge = time.perf_counter()
-    judge_res = evaluate_factual_and_grounded(joined, use_judge=use_judge)
+    judge_res = evaluate_factual_and_grounded(
+        joined,
+        use_judge=use_judge,
+        backend_preference=backend_preference,
+    )
     judge_ms = round((time.perf_counter() - t_judge) * 1000.0, 2)
 
     for item in joined:
@@ -157,11 +184,13 @@ def score_run(
         if model_name == "unknown":
             model_name = str(lm_json.get("model_name") or model_name)
 
-    total_p_toks = prompt_tokens + judge_res.prompt_tokens
-    total_c_toks = completion_tokens + judge_res.completion_tokens
+    total_p_toks = cand_prompt_tokens + judge_res.prompt_tokens
+    total_c_toks = cand_completion_tokens + judge_res.completion_tokens
     n = len(joined)
+    ans_non_empty = sum(1 for r in joined if r["answerable"] and not r["is_empty"])
+    judge_error_rate = round(judge_res.judge_error_count / ans_non_empty, 4) if ans_non_empty else 0.0
     avg_tokens = round((total_p_toks + total_c_toks) / n, 1) if n else 0.0
-    total_rag_ms = round(sum(r.get("retrieval_latency_ms", 0.0) for r in enriched_rows), 2)
+    total_rag_ms = round(sum(retrieval_latencies), 2)
 
     now = datetime.now(UTC)
     run_id = f"{now.strftime('%Y%m%d_%H%M%S')}_{config_name}"
@@ -181,15 +210,28 @@ def score_run(
             citation_precision=cit_agg["citation_precision"],
             citation_recall=cit_agg["citation_recall"],
             hallucinated_citation_rate=cit_agg["hallucinated_citation_rate"],
-            refusal_recall=ref_agg["refusal_recall"],
-            false_refusal_rate=ref_agg["false_refusal_rate"],
+            refusal_recall=float(ref_agg["refusal_recall"]),
+            false_refusal_rate=float(ref_agg["false_refusal_rate"]),
+            empty_response_rate=float(ref_agg["empty_response_rate"]),
+            empty_response_count=int(ref_agg["empty_response_count"]),
             exact_match=exact_match,
-            avg_latency_ms=round(sum(latencies) / n, 2) if n else 0.0,
-            p95_latency_ms=_percentile(latencies, 95),
+            avg_retrieval_latency_ms=round(sum(retrieval_latencies) / n, 2) if n else 0.0,
+            p95_retrieval_latency_ms=_percentile(retrieval_latencies, 95),
+            avg_latency_ms=(
+                round(sum(generation_latencies) / len(generation_latencies), 2)
+                if generation_latencies
+                else None
+            ),
+            p95_latency_ms=_percentile(generation_latencies, 95) if generation_latencies else None,
             avg_total_tokens=avg_tokens,
             total_prompt_tokens=total_p_toks,
             total_completion_tokens=total_c_toks,
+            judge_prompt_tokens=judge_res.prompt_tokens,
+            judge_completion_tokens=judge_res.completion_tokens,
+            candidate_tokens_recorded=cand_tokens_seen,
             judge_error_count=judge_res.judge_error_count,
+            judge_error_rate=judge_error_rate,
+            judge_backend=judge_res.backend,
             num_samples=n,
         ),
         per_sample=joined,
@@ -202,18 +244,24 @@ def score_run(
 
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "scores.json").write_text(report.model_dump_json(indent=2) + "\n", encoding="utf-8")
-    (out_dir / "summary.md").write_text(render_summary_md(report, judge_res.backend), encoding="utf-8")
+    (out_dir / "summary.md").write_text(render_summary_md(report), encoding="utf-8")
     return report
 
 
-def render_summary_md(report: RunReport, judge_backend: str = "disabled") -> str:
+def render_summary_md(report: RunReport) -> str:
     s = report.scores
     fmt = lambda v: "n/a" if v is None else f"{v:.4f}"
+    lat_str = (
+        f"{s.avg_latency_ms:.1f} / {s.p95_latency_ms:.1f} ms"
+        if s.avg_latency_ms is not None and s.p95_latency_ms is not None
+        else "n/a (not logged by harness)"
+    )
+    tok_note = "candidate + judge" if s.candidate_tokens_recorded else "judge only"
     lines = [
         f"# Evaluation Summary — `{report.run_id}`",
         "",
-        f"- **Model**: `{report.model}`  |  **Task**: `{report.task_name}`  |  **RAG**: `{report.rag_method}`",
-        f"- **Samples**: `{s.num_samples}`  |  **Dataset SHA-256**: `{report.dataset_sha256[:12]}...`  |  **Judge**: `{judge_backend}` (errors: `{s.judge_error_count}`)",
+        f"- **Model**: `{report.model}`  |  **Task**: `{report.task_name}`  |  **RAG**: `{report.rag_method}`  |  **Git**: `{report.git_sha}`",
+        f"- **Samples**: `{s.num_samples}`  |  **Dataset SHA-256**: `{report.dataset_sha256[:12]}...`  |  **Judge**: `{s.judge_backend}` (errors: `{s.judge_error_count}`, rate: `{s.judge_error_rate:.2%}`)",
         "",
         "| Metric | Score |",
         "|---|---:|",
@@ -224,10 +272,12 @@ def render_summary_md(report: RunReport, judge_backend: str = "disabled") -> str
         f"| Citation recall | {s.citation_recall:.4f} |",
         f"| Hallucinated citation rate | {s.hallucinated_citation_rate:.4f} |",
         f"| Refusal recall (unanswerable) | {s.refusal_recall:.4f} |",
-        f"| False refusal rate (answerable) | {s.false_refusal_rate:.4f} |",
+        f"| False refusal rate (semantic) | {s.false_refusal_rate:.4f} |",
+        f"| Empty/truncated response rate | {s.empty_response_rate:.4f} ({s.empty_response_count}) |",
         f"| Exact match (lm-eval) | {fmt(s.exact_match)} |",
-        f"| Avg / p95 latency (ms) | {s.avg_latency_ms:.1f} / {s.p95_latency_ms:.1f} |",
-        f"| Avg total tokens | {s.avg_total_tokens:.1f} |",
+        f"| Retrieval latency avg / p95 (ms) | {s.avg_retrieval_latency_ms:.2f} / {s.p95_retrieval_latency_ms:.2f} |",
+        f"| Generation latency avg / p95 | {lat_str} |",
+        f"| Avg total tokens ({tok_note}) | {s.avg_total_tokens:.1f} |",
         "",
     ]
     return "\n".join(lines)
@@ -245,6 +295,11 @@ def main() -> None:
     parser.add_argument("--config-name", default="run")
     parser.add_argument("--model", default=None)
     parser.add_argument("--task", default="api_docs_v1_prompt_v1")
+    parser.add_argument(
+        "--judge-backend",
+        choices=["auto", "ragas", "openai_json_judge"],
+        default="auto",
+    )
     parser.add_argument("--no-judge", action="store_true", help="Skip LLM judge (offline scoring)")
     args = parser.parse_args()
 
@@ -263,6 +318,7 @@ def main() -> None:
         model_name=model_name,
         task_name=args.task,
         use_judge=not args.no_judge,
+        backend_preference=args.judge_backend,
         lm_eval_results_path=lm_results,
     )
     print((out_dir / "summary.md").read_text(encoding="utf-8"))

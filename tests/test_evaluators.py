@@ -1,5 +1,13 @@
+from types import SimpleNamespace
+
 from app.evaluators.citation_eval import aggregate_citation_metrics, score_citation_sample
-from app.evaluators.refusal_eval import aggregate_refusal_metrics, detect_refusal
+from app.evaluators.ragas_eval import evaluate_factual_and_grounded
+from app.evaluators.refusal_eval import (
+    aggregate_refusal_metrics,
+    classify_response_status,
+    detect_refusal,
+    is_empty_response,
+)
 
 
 def test_citation_accuracy_and_hallucinated_ids():
@@ -27,16 +35,85 @@ def test_citation_accuracy_and_hallucinated_ids():
     assert agg["hallucinated_citation_rate"] == 0.5
 
 
-def test_refusal_matrix_prevents_always_refuse_gaming():
-    assert detect_refusal("I cannot answer this based on the provided documentation.") is True
-    assert detect_refusal("Standard keys allow 120 requests per minute [rate_limits#tiers].") is False
+def test_refusal_matrix_separates_empty_from_semantic_refusal():
+    assert is_empty_response("") is True
+    assert is_empty_response("   ") is True
+    assert detect_refusal("") is False
+    assert classify_response_status("") == "empty_truncated"
+    assert (
+        classify_response_status("I cannot answer this based on the provided documentation.")
+        == "refused"
+    )
+    assert (
+        classify_response_status("Standard keys allow 120 requests per minute [rate_limits#tiers].")
+        == "answered"
+    )
 
     rows = [
-        {"answerable": False, "did_refuse": True},
-        {"answerable": False, "did_refuse": False},
-        {"answerable": True, "did_refuse": True},
-        {"answerable": True, "did_refuse": False},
+        {"answerable": False, "did_refuse": True, "is_empty": False},
+        {"answerable": False, "did_refuse": False, "is_empty": False},
+        {"answerable": True, "did_refuse": True, "is_empty": False},
+        {"answerable": True, "did_refuse": False, "is_empty": True},
     ]
     agg = aggregate_refusal_metrics(rows)
     assert agg["refusal_recall"] == 0.5
     assert agg["false_refusal_rate"] == 0.5
+    assert agg["empty_response_count"] == 1
+    assert agg["empty_response_rate"] == 0.25
+
+
+def test_json_judge_scores_and_counts_errors_separately():
+    calls = {"n": 0}
+
+    class _FakeCompletions:
+        def create(self, **kwargs):
+            calls["n"] += 1
+            if calls["n"] == 1:
+                text = '{"factual_correctness": 0.9, "groundedness": 1.0}'
+            else:
+                text = "not valid json at all"
+            return SimpleNamespace(
+                choices=[SimpleNamespace(message=SimpleNamespace(content=text))],
+                usage=SimpleNamespace(prompt_tokens=50, completion_tokens=12),
+            )
+
+    fake_client = SimpleNamespace(chat=SimpleNamespace(completions=_FakeCompletions()))
+    records = [
+        {
+            "id": "q-1",
+            "question": "Q1",
+            "context": "C1",
+            "answerable": True,
+            "reference_answer": "R1",
+            "answer": "A1",
+            "is_empty": False,
+        },
+        {
+            "id": "q-2",
+            "question": "Q2",
+            "context": "C2",
+            "answerable": True,
+            "reference_answer": "R2",
+            "answer": "A2",
+            "is_empty": False,
+        },
+        {
+            "id": "q-3",
+            "question": "Q3",
+            "context": "C3",
+            "answerable": True,
+            "reference_answer": "R3",
+            "answer": "",
+            "is_empty": True,
+        },
+    ]
+    res = evaluate_factual_and_grounded(
+        records, use_judge=True, backend_preference="openai_json_judge", client=fake_client
+    )
+    assert res.backend == "openai_json_judge"
+    assert res.factual_correctness_mean == 0.9
+    assert res.groundedness_mean == 1.0
+    assert res.judge_error_count == 1
+    assert res.prompt_tokens == 100
+    assert res.completion_tokens == 24
+    assert res.per_sample["q-3"]["groundedness"] is None

@@ -1,6 +1,10 @@
 # LLM Evaluation & Regression Framework
 
-Minimal local evaluation and regression framework built on **[EleutherAI/lm-evaluation-harness](https://github.com/EleutherAI/lm-evaluation-harness)**, **Inferway API**, **Ragas**, **FastAPI**, **Prometheus**, and **GitHub Actions** — no Docker or vector database server required.
+Minimal local evaluation and regression framework built on **[EleutherAI/lm-evaluation-harness](https://github.com/EleutherAI/lm-evaluation-harness)**, **Inferway API**, **FastAPI**, **Prometheus**, and **GitHub Actions** — no Docker or vector database server required.
+
+- **Static Dashboard (GitHub Pages):** `https://charubha.github.io/llm-evaluation/` *(enable **Settings → Pages → Source: GitHub Actions** once pushed)*
+- **Architecture Diagram:** [architecture.png](architecture.png)
+- **Local Live Playground:** `http://localhost:8000/playground` *(test RAG prompts v1 vs v2 side-by-side with real latency, tokens, citations & refusal detection)*
 
 ![Architecture](architecture.png)
 
@@ -20,27 +24,32 @@ Evaluated `qwen/qwen4-35b-a3b-uncensored` on `datasets/api_docs_v1/enriched_bm25
 | Refusal recall (8 unanswerable) | **`1.000`** | **`1.000`** | `0.000` |
 | False refusal rate (22 answerable) | **`0.045`** (`1/22`) | `0.136` (`3/22`) | **`+0.091`** |
 | Hallucinated citation rate | **`0.000`** | **`0.000`** | `0.000` |
-| Avg total tokens | `357.1` | **`319.2`** | `-37.9` |
+| Avg total tokens *(judge)* | `357.1` | **`319.2`** | `-37.9` |
 
-### Root Cause Analysis of the Caught Regression
+### Root Cause Caught & Fixed in v0.2.0
 Inspecting `results/candidate/scores.json` revealed why `prompt_v2` showed a `-0.061` groundedness drop and `3/22` false refusals:
-- All **3 false refusals** (`q-002`, `q-012`, `q-014`) returned **empty strings (`""`)** instead of real refusals (`q-002` also returned `""` in baseline). This happens when a reasoning/thinking model exhausts its output token budget before emitting the final message content (or returns `None` to `lm-eval`).
-- Across the remaining **19/19 non-empty answerable questions**, `prompt_v2` achieved **`1.000` groundedness**, **`1.000` citation validity**, **zero hallucinated IDs**, and **`0.995` factual correctness** (18× `1.0`, 1× `0.9`), while refusing **`8/8` unanswerable questions (`1.000`)**.
-- **Takeaway**: Empty/truncated model responses should always be audited separately from semantic refusals — treating `""` as a refusal masked a generation-cutoff issue inside refusal and groundedness metrics.
+- All **3 false refusals** (`q-002`, `q-012`, `q-014`) were actually **empty strings (`""`)** from a reasoning/thinking token cutoff — *not* semantic refusals (`q-002` was also `""` in baseline).
+- Across the other **19/19 non-empty answerable questions**, `prompt_v2` achieved **`1.000` groundedness**, **`1.000` citation validity**, **0 hallucinated citations**, and **`0.995` factual correctness**, while refusing **`8/8` (`1.000`) unanswerable questions**.
+- **Fixes shipped in v0.2.0**:
+  - Separated `empty_response_rate` / `empty_response_count` from semantic `false_refusal_rate`.
+  - Made `comparator.py` **fail-closed** when required judge metrics are missing (unless `--allow-missing-judge` is passed).
+  - Split `avg_retrieval_latency_ms` (BM25) from `avg_latency_ms` (actual LLM HTTP time — stays `n/a` when harness doesn't log it).
+  - Made `judge_backend` explicit (`openai_json_judge` by default with retry; native Ragas isolated under optional `.[ragas]` extra with compatible `langchain-community<0.4`).
+  - Hardened FastAPI (`_safe_resolve` blocks `../` path traversal, `sys.executable -m lm_eval`, SQLite job persistence in `.cache/jobs.db`, single-run lock, idempotent `POST /compare/gate` counter).
+  - Escaped all dynamic HTML in `/dashboard`, added trend SVG, baseline deltas, per-sample failure explorer, and added live `POST /infer` + `GET /playground` UI.
 
 ## Quickstart (Windows PowerShell)
 
 ```powershell
 cd C:\Users\charu\llm-evaluation
 
-# Allow venv activation for this PowerShell window & activate
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\.venv\Scripts\Activate.ps1
 
 pip install -e ".[dev]"
 ```
 
-*(Uses Python `3.13` locally; if you create a fresh venv on another machine, use `py -3.12` or `py -3.13`.)*
+*(Optional native Ragas extra: `pip install -e ".[ragas]"`. Default `openai_json_judge` works out of the box with zero LangChain conflicts.)*
 
 ### 1. Configure Inferway API Key
 
@@ -59,32 +68,38 @@ $env:INFERWAY_BASE_URL = "https://api.inferway.ai/v1"
 python -m app.rag_prep --method bm25 --top-k 3 --smoke-out datasets/api_docs_v1/dev_smoke.jsonl --write-manifest
 ```
 
-### 3. Run Full 30-Item Evaluation & Quality Gate
+### 3. Run Full 30-Item Evaluation & Fail-Closed Gate
 
 ```powershell
-# Baseline (prompt_v1)
 lm-eval run --config configs/job_baseline.yaml
 python -m app.scorer --run-dir results/baseline --config-name baseline_v1_full --task api_docs_v1_prompt_v1 --model qwen/qwen4-35b-a3b-uncensored
 Copy-Item results\baseline\scores.json baselines\main.json
 
-# Candidate (prompt_v2) + regression gate
 lm-eval run --config configs/job_candidate.yaml
 python -m app.scorer --run-dir results/candidate --config-name candidate_v2_full --task api_docs_v1_prompt_v2 --model qwen/qwen4-35b-a3b-uncensored
 python -m app.comparator --baseline baselines/main.json --candidate results/candidate/scores.json
 ```
 
-### 4. Local Dashboard & Prometheus `/metrics`
+### 4. Start Local Server (`/playground`, `/dashboard`, `/metrics`)
 
 ```powershell
 uvicorn app.api:app --reload --port 8000
 ```
 
-- Dashboard: `http://localhost:8000/dashboard`
-- Prometheus metrics: `http://localhost:8000/metrics` *(optional scrape config in `monitoring/prometheus.yml`)*
-- API docs: `http://localhost:8000/docs`
+- **Live Inference Playground:** `http://localhost:8000/playground`
+- **Dashboard (with trends & failure explorer):** `http://localhost:8000/dashboard`
+- **Prometheus Metrics:** `http://localhost:8000/metrics` *(optional scrape config in `monitoring/prometheus.yml`)*
+- **Swagger API Docs:** `http://localhost:8000/docs`
 
-### 5. GitHub Actions CI Quality Gate
+### 5. Export Snapshot for GitHub Pages
 
-`.github/workflows/eval-gate.yml` runs:
-- **Always**: `ruff check src tests` + offline `pytest -v`.
-- **When `INFERWAY_API_KEY` secret is configured**: fast PR smoke evaluation (`configs/job_pr_smoke.yaml` — 7 answerable + 3 unanswerable items from `dev_smoke.jsonl`), compares against `baselines/main.json`, posts a Markdown diff comment on the PR, and fails on regression.
+```powershell
+python scripts/export_pages.py
+```
+
+Commit `docs/` and push to `main` (`.github/workflows/pages.yml` deploys automatically once **Settings → Pages → Source** is set to **GitHub Actions**).
+
+### 6. CI Workflows
+
+- [`.github/workflows/eval-gate.yml`](.github/workflows/eval-gate.yml): `ruff` + `pytest` always; with `INFERWAY_API_KEY` secret runs smoke eval on PR/push/manual (`workflow_dispatch`) and full 30-item eval nightly (`cron`), cancels stale runs (`concurrency`), uploads report artifacts, enforces the **fail-closed** gate, and upserts one PR comment.
+- [`.github/workflows/pages.yml`](.github/workflows/pages.yml): publishes `docs/` to GitHub Pages.

@@ -1,8 +1,8 @@
-"""Pydantic schemas shared across RAG prep, evaluators, comparator, and FastAPI."""
+"""Pydantic schemas shared across RAG prep, evaluators, comparator, API, and UI."""
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -41,13 +41,24 @@ class MetricScores(BaseModel):
     hallucinated_citation_rate: float = 0.0
     refusal_recall: float = 0.0
     false_refusal_rate: float = 0.0
+    empty_response_rate: float = 0.0
+    empty_response_count: int = 0
     exact_match: float | None = None
-    avg_latency_ms: float = 0.0
-    p95_latency_ms: float = 0.0
+    # Honest latency split: BM25 retrieval vs actual LLM HTTP generation (None if harness omitted it)
+    avg_retrieval_latency_ms: float = 0.0
+    p95_retrieval_latency_ms: float = 0.0
+    avg_latency_ms: float | None = None
+    p95_latency_ms: float | None = None
+    # Token accounting split (candidate vs judge)
     avg_total_tokens: float = 0.0
     total_prompt_tokens: int = 0
     total_completion_tokens: int = 0
+    judge_prompt_tokens: int = 0
+    judge_completion_tokens: int = 0
+    candidate_tokens_recorded: bool = False
     judge_error_count: int = 0
+    judge_error_rate: float = 0.0
+    judge_backend: str = "disabled"
     num_samples: int = 0
 
 
@@ -82,3 +93,36 @@ class GateResult(BaseModel):
     candidate_run_id: str | None = None
     checks: list[GateCheck] = Field(default_factory=list)
     markdown_report: str = ""
+
+
+class InferRequest(BaseModel):
+    question: str = Field(..., min_length=1, max_length=2000)
+    rag_method: Literal["bm25", "tfidf"] = "bm25"
+    top_k: int = Field(default=3, ge=1, le=8)
+    prompt_version: Literal["v1", "v2"] = "v2"
+    max_tokens: int = Field(default=1024, ge=64, le=4096)
+    temperature: float = Field(default=0.0, ge=0.0, le=1.0)
+    model: str | None = None
+    run_judge: bool = False
+
+
+class InferResponse(BaseModel):
+    question: str
+    answer: str
+    status: Literal["answered", "refused", "empty_truncated"]
+    finish_reason: str | None = None
+    model: str
+    prompt_version: str
+    rag_method: str
+    top_k: int
+    cited_ids: list[str]
+    valid_ids: list[str]
+    hallucinated_ids: list[str]
+    retrieved_chunks: list[dict[str, Any]]
+    retrieval_latency_ms: float
+    generation_latency_ms: float
+    prompt_tokens: int
+    completion_tokens: int
+    groundedness: float | None = None
+    judge_backend: str = "disabled"
+    judge_error: str | None = None

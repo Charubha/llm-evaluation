@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LLM Eval — Live Inference Playground</title>
+  <style>
+    :root {
+      --bg: #f6f8fc; --card: #ffffff; --border: #dbe3ef; --text: #0f172a;
+      --muted: #64748b; --blue: #2563eb; --teal: #0d9488; --green: #059669;
+      --red: #dc2626; --amber: #d97706;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); padding: 22px 28px; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+    h1 { margin: 0; font-size: 21px; }
+    .sub { color: var(--muted); font-size: 13px; margin-top: 3px; }
+    nav a { text-decoration: none; font-size: 13px; font-weight: 600; color: var(--blue); background: #eff6ff; border: 1px solid #bfdbfe; padding: 6px 12px; border-radius: 999px; margin-left: 6px; }
+    nav a.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .layout { display: grid; grid-template-columns: 380px 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03); }
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 12px 0 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+    textarea, select, input { width: 100%; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 14px; font-family: inherit; background: #fff; color: var(--text); }
+    textarea { min-height: 92px; resize: vertical; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip { font-size: 11.5px; background: #f1f5f9; border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; cursor: pointer; color: #334155; }
+    .chip:hover { background: #e2e8f0; }
+    .btn-row { display: flex; gap: 8px; margin-top: 16px; }
+    button { flex: 1; border: none; border-radius: 10px; padding: 11px 14px; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-secondary { background: #f1f5f9; color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: #e2e8f0; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .toggle { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; color: var(--text); }
+    .toggle input { width: auto; }
+    .results-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .results-grid.compare { grid-template-columns: 1fr 1fr; }
+    @media (max-width: 1180px) { .results-grid.compare { grid-template-columns: 1fr; } }
+    .badge { display: inline-block; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .b-answered { background: #dcfce7; color: #166534; }
+    .b-refused { background: #fef3c7; color: #92400e; }
+    .b-empty { background: #fee2e2; color: #991b1b; }
+    .cit-valid { background: #dcfce7; color: #166534; padding: 1px 6px; border-radius: 5px; font-family: Consolas, monospace; font-size: 12px; font-weight: 700; }
+    .cit-bad { background: #fee2e2; color: #991b1b; padding: 1px 6px; border-radius: 5px; font-family: Consolas, monospace; font-size: 12px; font-weight: 700; text-decoration: underline wavy #dc2626; }
+    .answer-box { margin: 12px 0; padding: 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; line-height: 1.55; font-size: 14.5px; min-height: 54px; white-space: pre-wrap; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 12px; }
+    .pill { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 8px; padding: 5px 9px; font-size: 12px; }
+    .pill b { color: var(--text); }
+    details { margin-top: 10px; border: 1px solid #e2e8f0; border-radius: 9px; padding: 8px 12px; background: #fff; }
+    summary { cursor: pointer; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+    .chunk { margin-top: 8px; padding: 8px 10px; background: #f8fafc; border-left: 3px solid var(--teal); border-radius: 4px; font-size: 12.5px; line-height: 1.45; }
+    .empty-state { text-align: center; padding: 48px 20px; color: var(--muted); }
+    .err { color: var(--red); background: #fef2f2; border: 1px solid #fecaca; padding: 12px; border-radius: 10px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Live RAG Inference Playground</h1>
+      <div class="sub">Test Inferway live with real latency, token usage, inline citation checks &amp; refusal vs empty detection</div>
+    </div>
+    <nav>
+      <a href="/playground" class="active">Playground</a>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/metrics" target="_blank">/metrics</a>
+      <a href="/docs" target="_blank">/docs</a>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <div class="card">
+      <label for="question">Question</label>
+      <textarea id="question" placeholder="Ask anything about the bundled API docs...">What is the rate limit per minute for Standard and Pro keys?</textarea>
+
+      <div class="chips">
+        <span class="chip" data-q="What is the rate limit per minute for Standard and Pro keys?">Rate limits</span>
+        <span class="chip" data-q="How is the X-Webhook-Signature header computed?">Webhook HMAC</span>
+        <span class="chip" data-q="How long does a revoked API key remain active during rotation?">Key rotation</span>
+        <span class="chip" data-q="What is the SLA uptime percentage guaranteed for the Quantum plan?">Unanswerable (test refusal)</span>
+      </div>
+
+      <div class="row2">
+        <div>
+          <label for="prompt">Prompt Version</label>
+          <select id="prompt">
+            <option value="v2" selected>prompt_v2 (strict)</option>
+            <option value="v1">prompt_v1 (baseline)</option>
+          </select>
+        </div>
+        <div>
+          <label for="rag">RAG Method</label>
+          <select id="rag">
+            <option value="bm25" selected>BM25</option>
+            <option value="tfidf">TF-IDF</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row2">
+        <div>
+          <label for="topk">Top-K Chunks</label>
+          <input id="topk" type="number" min="1" max="8" value="3" />
+        </div>
+        <div>
+          <label for="maxtok">Max Tokens</label>
+          <input id="maxtok" type="number" min="64" max="4096" step="64" value="1024" />
+        </div>
+      </div>
+
+      <div class="toggle">
+        <input id="judge" type="checkbox" />
+        <span>Run live groundedness judge (+1 API call)</span>
+      </div>
+
+      <div class="btn-row">
+        <button id="runBtn" class="btn-primary">Run Inference</button>
+        <button id="cmpBtn" class="btn-secondary">Compare v1 vs v2</button>
+      </div>
+    </div>
+
+    <div id="output" class="results-grid">
+      <div class="card empty-state">
+        <h3 style="margin:0 0 6px;color:#0f172a;">Ready to test</h3>
+        <p style="margin:0;">Enter a question (or click a chip) and press <b>Run Inference</b> or <b>Compare v1 vs v2</b>.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const esc = (s) => String(s ?? "")
+      .replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+
+    function highlightCitations(text, validIds, badIds) {
+      const validSet = new Set((validIds || []).map(x => x.toLowerCase()));
+      const badSet = new Set((badIds || []).map(x => x.toLowerCase()));
+      return esc(text).replace(/\[([a-z0-9_]+#[a-z0-9_-]+)\]/gi, (m, id) => {
+        const lower = id.toLowerCase();
+        if (badSet.has(lower)) return `<span class="cit-bad" title="Hallucinated citation ID">${m}</span>`;
+        if (validSet.has(lower)) return `<span class="cit-valid" title="Verified in retrieved context">${m}</span>`;
+        return m;
+      });
+    }
+
+    function renderCard(data) {
+      const badgeCls = data.status === "answered" ? "b-answered" : (data.status === "refused" ? "b-refused" : "b-empty");
+      const badgeText = data.status === "empty_truncated" ? "EMPTY / TRUNCATED" : data.status.toUpperCase();
+      const ansHtml = data.answer
+        ? highlightCitations(data.answer, data.valid_ids, data.hallucinated_ids)
+        : `<em style="color:#991b1b;">Empty output returned (finish_reason=${esc(data.finish_reason || "unknown")}). Increase Max Tokens for thinking models.</em>`;
+      const judgePill = data.groundedness !== null && data.groundedness !== undefined
+        ? `<span class="pill">Groundedness: <b>${Number(data.groundedness).toFixed(2)}</b> (${esc(data.judge_backend)})</span>`
+        : (data.judge_error ? `<span class="pill" style="color:#991b1b;">Judge error: ${esc(data.judge_error)}</span>` : "");
+
+      return `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div>
+              <strong style="font-size:14px;">prompt_${esc(data.prompt_version)}</strong>
+              <span style="color:#64748b;font-size:12px;"> · ${esc(data.rag_method.toUpperCase())} k=${esc(data.top_k)} · ${esc(data.model)}</span>
+            </div>
+            <span class="badge ${badgeCls}">${badgeText}</span>
+          </div>
+
+          <div class="answer-box">${ansHtml}</div>
+
+          <div class="meta">
+            <span class="pill">Retrieval: <b>${data.retrieval_latency_ms} ms</b></span>
+            <span class="pill">Generation: <b>${data.generation_latency_ms} ms</b></span>
+            <span class="pill">Tokens: <b>${data.prompt_tokens} in / ${data.completion_tokens} out</b></span>
+            <span class="pill">Valid citations: <b>${data.valid_ids.length}/${data.cited_ids.length}</b></span>
+            ${data.hallucinated_ids.length ? `<span class="pill" style="color:#991b1b;">Hallucinated: <b>${data.hallucinated_ids.length}</b></span>` : ""}
+            ${judgePill}
+          </div>
+
+          <details>
+            <summary>Retrieved Context (${data.retrieved_chunks.length} chunks)</summary>
+            ${data.retrieved_chunks.map(c => `
+              <div class="chunk">
+                <div style="font-family:Consolas,monospace;font-weight:700;color:#0f766e;">[${esc(c.chunk_id)}] <span style="color:#64748b;font-weight:400;">score=${esc(c.score)}</span></div>
+                <div>${esc(c.text)}</div>
+              </div>`).join("")}
+          </details>
+        </div>`;
+    }
+
+    async function callInfer(promptVersion) {
+      const payload = {
+        question: document.getElementById("question").value.trim(),
+        rag_method: document.getElementById("rag").value,
+        top_k: Number(document.getElementById("topk").value) || 3,
+        max_tokens: Number(document.getElementById("maxtok").value) || 1024,
+        prompt_version: promptVersion,
+        run_judge: document.getElementById("judge").checked,
+      };
+      const res = await fetch("/infer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+      return data;
+    }
+
+    async function execute(compareMode) {
+      const out = document.getElementById("output");
+      const runBtn = document.getElementById("runBtn");
+      const cmpBtn = document.getElementById("cmpBtn");
+      runBtn.disabled = cmpBtn.disabled = true;
+      out.className = compareMode ? "results-grid compare" : "results-grid";
+      out.innerHTML = `<div class="card empty-state">Calling Inferway API…</div>`;
+      try {
+        if (compareMode) {
+          const [r1, r2] = await Promise.all([callInfer("v1"), callInfer("v2")]);
+          out.innerHTML = renderCard(r1) + renderCard(r2);
+        } else {
+          const data = await callInfer(document.getElementById("prompt").value);
+          out.innerHTML = renderCard(data);
+        }
+      } catch (err) {
+        out.innerHTML = `<div class="err"><strong>Request failed:</strong> ${esc(err.message)}</div>`;
+      } finally {
+        runBtn.disabled = cmpBtn.disabled = false;
+      }
+    }
+
+    document.getElementById("runBtn").onclick = () => execute(false);
+    document.getElementById("cmpBtn").onclick = () => execute(true);
+    document.querySelectorAll(".chip").forEach(ch => {
+      ch.onclick = () => { document.getElementById("question").value = ch.dataset.q; };
+    });
+  </script>
+</body>
+</html>
