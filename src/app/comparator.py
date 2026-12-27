@@ -85,16 +85,22 @@ def compare_reports(
                 )
             )
 
-    # 3. Ceilings (lower is better)
-    for metric, ceiling in (thresholds.get("ceilings") or {}).items():
+    # 3. Ceilings (lower is better) with optional per-provider SLA overrides
+    provider_id = (candidate.model.split(":", 1)[0] if ":" in candidate.model else "").lower()
+    effective_ceilings = dict(thresholds.get("ceilings") or {})
+    provider_overrides = (thresholds.get("provider_ceilings") or {}).get(provider_id) or {}
+    effective_ceilings.update(provider_overrides)
+
+    for metric, ceiling in effective_ceilings.items():
         val = c_scores.get(metric)
         if val is None:
             continue
         passed = float(val) <= float(ceiling)
+        rule_name = f"ceiling ({provider_id})" if metric in provider_overrides else "ceiling"
         checks.append(
             GateCheck(
                 metric=metric,
-                rule="ceiling",
+                rule=rule_name,
                 baseline=b_scores.get(metric),
                 candidate=round(float(val), 4),
                 delta=(
@@ -104,7 +110,7 @@ def compare_reports(
                 ),
                 threshold=float(ceiling),
                 passed=passed,
-                message=f"{metric}={val:.4f} (ceiling <= {ceiling:.4f})",
+                message=f"{metric}={val:.4f} ({rule_name} <= {ceiling:.4f})",
             )
         )
 

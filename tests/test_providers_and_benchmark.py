@@ -123,3 +123,35 @@ def test_platform_and_provider_endpoints(tmp_path: Path, monkeypatch):
         "/providers/models", json={"provider": "custom", "base_url": "ftp://bad-url"}
     )
     assert bad.status_code == 400
+
+
+def test_per_provider_sla_latency_ceilings():
+    from app.comparator import compare_reports
+    from app.schemas import MetricScores, RunReport
+
+    thresholds = {
+        "required_metrics": ["citation_precision"],
+        "ceilings": {"p95_latency_ms": 15000.0},
+        "provider_ceilings": {
+            "groq": {"p95_latency_ms": 2000.0},
+            "inferway": {"p95_latency_ms": 45000.0},
+        },
+    }
+
+    def _mk(model: str, p95: float) -> RunReport:
+        return RunReport(
+            run_id="r1",
+            timestamp="2026-12-27T00:00:00Z",
+            config_name="c1",
+            dataset_sha256="abc",
+            model=model,
+            task_name="t1",
+            scores=MetricScores(citation_precision=1.0, p95_latency_ms=p95),
+        )
+
+    assert compare_reports(None, _mk("groq:gpt-oss-20b", 337.0), thresholds).passed is True
+    assert compare_reports(None, _mk("groq:gpt-oss-20b", 3000.0), thresholds).passed is False
+    assert compare_reports(None, _mk("inferway:qwen4", 39684.0), thresholds).passed is True
+    assert compare_reports(None, _mk("inferway:qwen4", 50000.0), thresholds).passed is False
+    assert compare_reports(None, _mk("other:model", 20000.0), thresholds).passed is False
+

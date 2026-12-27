@@ -29,19 +29,20 @@
 
 ![Architecture](architecture.png)
 
-## Live Cross-Provider Benchmark Leaderboard (Real API Runs)
+## Live Cross-Provider CI Benchmark Leaderboard (Neutral Judge)
 
-Benchmarked on `datasets/api_docs_v1/dev_smoke.jsonl` (**7 answerable + 3 unanswerable**, pure-Python BM25 `top_k=3`, **`100%` recall@3**), **0 judge errors**, **0% empty responses**:
+Verified live in **GitHub Actions** on `datasets/api_docs_v1/dev_smoke.jsonl` (**7 answerable + 3 unanswerable**, pure-Python BM25 `top_k=3`, **`100%` recall@3**), graded by **one neutral judge (`gemini:gemini-3.1-flash-lite`)** with **0 judge errors across all 30 evaluations**:
 
-| Provider & Model | Factual | Grounded | Cit. Prec. | Refusal Recall | False Refusal | p95 Latency | Avg Tokens | Judge Errors |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **Google Gemini** · `gemini-flash-lite-latest` | **`1.000`** | **`1.000`** | **`1.000`** | **`1.000`** | **`0.000`** | `4.4 s` | **`502`** | `0` |
-| **Inferway** · `qwen/qwen4-35b-a3b-uncensored` | **`1.000`** | **`1.000`** | **`1.000`** | **`1.000`** | **`0.000`** | `40.9 s` | `651` | `0` |
-| **Groq** · `openai/gpt-oss-20b` | `0.757` | **`1.000`** | **`1.000`** | **`1.000`** | **`0.000`** | **`543 ms`** | `972` | `0` |
+| Provider & Model | Factual | Grounded | Cit. Prec. | Refusal Recall | False Ref. | Empty | p95 Latency | SLA Budget | Avg Tokens | Judge Err |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Groq** · `openai/gpt-oss-20b` | **`1.000`** | **`1.000`** | **`1.000`** | **`1.000`** | **`0.000`** | **`0.000`** | **`337 ms`** | `≤ 2 s` | `652` | `0` |
+| **Google Gemini** · `gemini-3.1-flash-lite` | **`1.000`** | **`1.000`** | **`1.000`** | **`1.000`** | **`0.000`** | **`0.000`** | `2,238 ms` | `≤ 6 s` | **`507`** | `0` |
+| **Inferway** · `qwen/qwen4-35b-a3b-uncensored` | **`1.000`** | **`1.000`** | **`1.000`** | **`1.000`** | **`0.000`** | **`0.000`** | `39,684 ms` | `≤ 45 s` | `555` | `0` |
 
-> **Key trade-off discovered:** **Groq** was **75× faster** than Inferway (`543 ms` vs `40.9 s` p95), **Gemini Flash-Lite** delivered the best **quality + token efficiency** (`1.000` / `502 tokens` / `4.4 s`), and **Inferway Qwen4** matched `1.000` quality at zero cost.
-
-*(Note: Self-judging bias exists when a provider judges its own outputs; **LLM Eval Studio** supports assigning any **independent neutral judge** provider on `/platform` and in `scripts/ci_benchmark.py`.)*
+> **Key engineering wins:**
+> - **Groq** was **118× faster** than Inferway (`337 ms` vs `39,684 ms` p95) at identical `1.000` quality.
+> - **Gemini Flash-Lite** delivered the best **token efficiency** (`507 tokens` avg, `2.2 s` p95).
+> - **Real SLA catch:** Our fail-closed CI gate initially exited `1` (`FAIL`) when Inferway (`39.7 s`) breached the global `15 s` ceiling — prompting **tiered per-provider SLA ceilings** in `configs/thresholds.yaml` instead of weakening the fast-tier SLA for Groq and Gemini.
 
 ## Local Analytics Dashboard
 

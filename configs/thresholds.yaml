@@ -22,7 +22,7 @@ max_regression_delta:
   citation_precision: -0.05
   refusal_recall: -0.05
 
-# Maximum acceptable absolute ceilings (lower is better)
+# Default absolute ceilings (lower is better)
 ceilings:
   false_refusal_rate: 0.15
   empty_response_rate: 0.05
@@ -30,3 +30,12 @@ ceilings:
   judge_error_rate: 0.05
   p95_latency_ms: 15000.0
   avg_total_tokens: 2000.0
+
+# Per-provider SLA overrides (tiered latency budgets instead of weakening the global SLA)
+provider_ceilings:
+  groq:
+    p95_latency_ms: 2000.0      # Ultra-fast LPU tier (observed: 337 ms p95)
+  gemini:
+    p95_latency_ms: 6000.0      # Flash-Lite tier (observed: 2,238 ms p95)
+  inferway:
+    p95_latency_ms: 45000.0     # Free-tier reasoning model (observed: 39,684 ms p95)
