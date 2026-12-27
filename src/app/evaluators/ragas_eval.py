@@ -51,20 +51,29 @@ def _call_with_retry(
     base_delay: float = 1.0,
 ) -> tuple[str, int, int]:
     last_exc: Exception | None = None
+    use_json_mode = True
     for attempt in range(max_retries):
         try:
-            resp = client.chat.completions.create(
-                model=model,
-                temperature=0.0,
-                max_tokens=512,
-                messages=[{"role": "user", "content": prompt}],
-            )
+            kwargs: dict[str, Any] = {
+                "model": model,
+                "temperature": 0.0,
+                "max_tokens": 1024,
+                "messages": [{"role": "user", "content": prompt}],
+            }
+            if use_json_mode:
+                kwargs["response_format"] = {"type": "json_object"}
+            resp = client.chat.completions.create(**kwargs)
             content = resp.choices[0].message.content or ""
             usage = getattr(resp, "usage", None)
             p_toks = int(getattr(usage, "prompt_tokens", 0) or 0) if usage else 0
             c_toks = int(getattr(usage, "completion_tokens", 0) or 0) if usage else 0
             return content, p_toks, c_toks
         except OpenAIError as exc:
+            msg = str(exc).lower()
+            # Some providers/models reject response_format=json_object with 400; retry without it
+            if use_json_mode and ("response_format" in msg or "json_object" in msg or "400" in msg):
+                use_json_mode = False
+                continue
             last_exc = exc
             if attempt + 1 < max_retries:
                 time.sleep(base_delay * (2**attempt))
@@ -200,6 +209,7 @@ def evaluate_factual_and_grounded(
     judge_model: str | None = None,
     backend_preference: str = "auto",
     client: OpenAI | None = None,
+    on_progress: Any | None = None,
 ) -> RagasResult:
     """Score factual correctness and groundedness on answerable records.
 
@@ -232,12 +242,17 @@ def evaluate_factual_and_grounded(
     p_toks = 0
     c_toks = 0
 
+    ans_total = sum(1 for r in records if r["answerable"] and r["reference_answer"] and not r.get("is_empty"))
+    ans_done = 0
     for rec in records:
         if not rec["answerable"] or not rec["reference_answer"]:
             continue
         if rec.get("is_empty"):
             per_sample[rec["id"]] = {"factual_correctness": None, "groundedness": None}
             continue
+        ans_done += 1
+        if on_progress:
+            on_progress(ans_done, ans_total, f"Judging {rec['id']} ({ans_done}/{ans_total})")
         prompt = (
             "Grade the Candidate Answer strictly on two 0.0-1.0 metrics:\n"
             "1. factual_correctness: does it match all key facts in Reference Answer?\n"

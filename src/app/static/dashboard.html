@@ -3,61 +3,88 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LLM Evaluation &amp; Regression Dashboard</title>
+  <title>LLM Evaluation &amp; Regression Dashboard — Enterprise Analytics</title>
   <style>
     :root {
-      --bg: #f6f8fc; --card: #ffffff; --border: #dbe3ef; --text: #0f172a;
-      --muted: #64748b; --blue: #2563eb; --teal: #0d9488; --amber: #d97706;
-      --green: #059669; --red: #dc2626;
+      --bg: #f1f5fb; --card: #ffffff; --border: #dce5f2; --text: #0f172a;
+      --muted: #64748b; --blue: #2563eb; --indigo: #4f46e5; --teal: #0d9488;
+      --amber: #d97706; --green: #059669; --red: #dc2626; --orange: #ea580c;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding: 22px 28px; }
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 12px; }
-    h1 { margin: 0; font-size: 22px; }
-    .sub { color: var(--muted); font-size: 13px; margin-top: 3px; }
-    nav a { text-decoration: none; font-size: 13px; font-weight: 600; color: var(--blue); background: #eff6ff; border: 1px solid #bfdbfe; padding: 6px 12px; border-radius: 999px; margin-left: 6px; }
-    nav a.active { background: var(--blue); color: #fff; border-color: var(--blue); }
-    .mode-banner { background: #ecfeff; border: 1px solid #a5f3fc; color: #155e75; padding: 8px 14px; border-radius: 10px; font-size: 12.5px; margin-bottom: 16px; display: none; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 18px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 15px 17px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03); }
-    .kpi-label { font-size: 11.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
-    .kpi-value { font-size: 24px; font-weight: 800; margin-top: 5px; }
-    .delta { font-size: 12px; font-weight: 700; margin-top: 4px; }
-    .d-pos { color: var(--green); }
-    .d-neg { color: var(--red); }
-    .d-flat { color: var(--muted); }
+    body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+    .topbar {
+      background: linear-gradient(90deg, #0f172a 0%, #1e1b4b 55%, #134e4a 100%);
+      color: #f8fafc; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px; box-shadow: 0 3px 16px rgba(15, 23, 42, 0.22); position: sticky; top: 0; z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-icon { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, #6366f1, #06b6d4); display: grid; place-items: center; box-shadow: 0 2px 10px rgba(99,102,241,0.4); }
+    .topbar h1 { margin: 0; font-size: 18px; letter-spacing: -0.01em; }
+    .topbar .sub { color: #94a3b8; font-size: 11.5px; margin-top: 1px; }
+    nav a { text-decoration: none; font-size: 12.6px; font-weight: 600; color: #e2e8f0; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); padding: 6px 13px; border-radius: 999px; margin-left: 6px; transition: all 0.15s ease; }
+    nav a:hover { background: rgba(255,255,255,0.18); color: #fff; }
+    nav a.active { background: #6366f1; border-color: #6366f1; color: #fff; }
+    .wrap { max-width: 1360px; margin: 0 auto; padding: 20px 24px 48px; }
+    .mode-banner { background: linear-gradient(90deg,#ecfeff,#eef2ff); border: 1px solid #a5f3fc; color: #1e3a8a; padding: 9px 15px; border-radius: 11px; font-size: 12.5px; margin-bottom: 16px; display: none; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.035); }
+    .kpi-card { position: relative; overflow: hidden; }
+    .kpi-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--accent-line, linear-gradient(90deg,#4f46e5,#0d9488)); }
+    .kpi-label { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 25px; font-weight: 800; margin-top: 5px; letter-spacing: -0.02em; }
+    .delta { font-size: 11.5px; font-weight: 700; margin-top: 4px; }
+    .d-pos { color: var(--green); } .d-neg { color: var(--red); } .d-flat { color: var(--muted); }
     .section { margin-bottom: 18px; }
-    .section h2 { font-size: 15px; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .badge { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #f1f5f9; color: #334155; }
+    .section h2 { font-size: 15.5px; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .prov-chip { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; font-size: 12.8px; }
+    .prov-logo { width: 22px; height: 22px; border-radius: 6px; display: inline-grid; place-items: center; flex-shrink: 0; }
+    .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 10.8px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: #f1f5f9; color: #334155; }
     .b-answered { background: #dcfce7; color: #166534; }
     .b-refused { background: #fef3c7; color: #92400e; }
     .b-empty { background: #fee2e2; color: #991b1b; }
-    table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
-    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid #eef2f7; vertical-align: top; }
-    th { font-size: 10.8px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .b-fast { background: #dcfce7; color: #15803d; }
+    .b-med { background: #fef3c7; color: #b45309; }
+    .b-slow { background: #fee2e2; color: #b91c1c; }
+    .b-win { background: linear-gradient(90deg,#ecfdf5,#d1fae5); color: #047857; border: 1px solid #6ee7b7; padding: 2px 7px; border-radius: 6px; font-weight: 800; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.7px; }
+    th, td { text-align: left; padding: 10px 9px; border-bottom: 1px solid #eef2f7; vertical-align: middle; }
+    thead th { background: #f8fafc; font-size: 10.6px; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; cursor: pointer; user-select: none; white-space: nowrap; }
+    thead th:hover { background: #eef2ff; color: var(--indigo); }
+    tbody tr:hover { background: #f8faff; }
+    .mini-bar-wrap { display: flex; align-items: center; gap: 7px; min-width: 96px; }
+    .mini-bar { flex: 1; height: 7px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+    .mini-fill { height: 100%; border-radius: 999px; }
     .bar-row { display: grid; grid-template-columns: 205px 1fr 64px; gap: 10px; align-items: center; margin-bottom: 9px; font-size: 13px; }
     .bar-track { background: #e2e8f0; border-radius: 999px; height: 11px; overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 999px; background: var(--blue); }
-    .bar-fill.teal { background: var(--teal); }
-    .bar-fill.amber { background: var(--amber); }
-    .bar-fill.red { background: var(--red); }
+    .bar-fill { height: 100%; border-radius: 999px; }
     .filters { display: flex; flex-wrap: wrap; gap: 6px; }
-    .fbtn { border: 1px solid var(--border); background: #fff; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; color: #334155; }
-    .fbtn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .fbtn { border: 1px solid var(--border); background: #fff; padding: 4px 10px; border-radius: 999px; font-size: 11.8px; font-weight: 600; cursor: pointer; color: #334155; }
+    .fbtn.active { background: var(--indigo); color: #fff; border-color: var(--indigo); }
     .empty { text-align: center; padding: 36px 16px; color: var(--muted); }
-    code { background: #f1f5f9; padding: 2px 6px; border-radius: 5px; font-size: 11.8px; }
-    .two-col { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 16px; margin-bottom: 18px; }
+    code { background: #f1f5f9; padding: 2px 6px; border-radius: 5px; font-size: 11.5px; }
+    .two-col { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 16px; margin-bottom: 18px; }
     @media (max-width: 980px) { .two-col { grid-template-columns: 1fr; } }
     .scroll-x { overflow-x: auto; }
+    .p-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .p-stat { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; display: flex; align-items: center; gap: 10px; box-shadow: 0 1px 4px rgba(15,23,42,0.03); }
+    .sub-sm { font-size: 11px; color: var(--muted); }
   </style>
 </head>
 <body>
-  <header>
-    <div>
-      <h1>LLM Evaluation &amp; Regression Dashboard</h1>
-      <div class="sub">EleutherAI/lm-evaluation-harness · Inferway API · Ragas / JSON Judge · Prometheus</div>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+      <div>
+        <h1>LLM Evaluation &amp; Regression Dashboard</h1>
+        <div class="sub">EleutherAI/lm-evaluation-harness · Multi-Provider BYOK · Prometheus · Fail-Closed CI</div>
+      </div>
     </div>
     <nav id="nav">
+      <a href="/platform" id="nav-st">BYOK Studio</a>
       <a href="/playground" id="nav-pg">Playground</a>
       <a href="/dashboard" class="active">Dashboard</a>
       <a href="/metrics" target="_blank" id="nav-m">/metrics</a>
@@ -65,13 +92,12 @@
     </nav>
   </header>
 
-  <div id="staticBanner" class="mode-banner">
-    Showing static snapshot exported from CI/local runs (<strong>GitHub Pages mode</strong>). Run <code>uvicorn app.api:app --port 8000</code> locally for live <code>/playground</code> inference and Prometheus <code>/metrics</code>.
-  </div>
-
-  <div id="content">
-    <div class="card empty">Loading runs…</div>
-  </div>
+  <main class="wrap">
+    <div id="staticBanner" class="mode-banner">
+      <strong>Public GitHub Pages Snapshot</strong> — Live verified runs exported from CI/local benchmarks. Run <code>uvicorn app.api:app --port 8000</code> locally for interactive BYOK benchmarking &amp; Prometheus <code>/metrics</code>.
+    </div>
+    <div id="content"><div class="card empty">Loading evaluation runs…</div></div>
+  </main>
 
   <script>
     const STATIC_URL = window.STATIC_DATA_URL || null;
@@ -79,30 +105,127 @@
       .replaceAll("&", "&amp;").replaceAll("<", "&lt;")
       .replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
     const fmt = (v, d = 3) => (v === null || v === undefined ? "n/a" : Number(v).toFixed(d));
-    const fmtDelta = (cand, base, higherBetter = true) => {
+
+    // Inline crisp SVG brand logos (100% offline, zero external CDNs)
+    const PROVIDER_META = {
+      gemini: {
+        name: "Gemini", color: "#4285F4", bg: "linear-gradient(135deg,#dbeafe,#ede9fe)",
+        svg: `<svg width="14" height="14" viewBox="0 0 24 24"><defs><linearGradient id="gm" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4285F4"/><stop offset="50%" stop-color="#9B72CB"/><stop offset="100%" stop-color="#D96570"/></linearGradient></defs><path fill="url(#gm)" d="M12 2c.6 5.4 4.6 9.4 10 10-5.4.6-9.4 4.6-10 10-.6-5.4-4.6-9.4-10-10 5.4-.6 9.4-4.6 10-10z"/></svg>`
+      },
+      groq: {
+        name: "Groq", color: "#F55036", bg: "linear-gradient(135deg,#ffedd5,#fee2e2)",
+        svg: `<svg width="14" height="14" viewBox="0 0 24 24" fill="#F55036"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>`
+      },
+      inferway: {
+        name: "Inferway", color: "#6D28D9", bg: "linear-gradient(135deg,#e0e7ff,#f3e8ff)",
+        svg: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6D28D9" stroke-width="2.4" stroke-linecap="round"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 11l7-3.8M8.5 13l7 3.8"/></svg>`
+      },
+      openai: {
+        name: "OpenAI", color: "#0D9488", bg: "linear-gradient(135deg,#ccfbf1,#e0f2fe)",
+        svg: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2.1"><circle cx="12" cy="12" r="7"/><path d="M12 5v14M5 12h14M7 7l10 10M17 7L7 17"/></svg>`
+      },
+      openrouter: {
+        name: "OpenRouter", color: "#2563EB", bg: "linear-gradient(135deg,#dbeafe,#cffafe)",
+        svg: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.3" stroke-linecap="round"><path d="M4 12h10M14 7l5 5-5 5M4 6h5M4 18h5"/></svg>`
+      },
+      ollama: {
+        name: "Ollama", color: "#334155", bg: "#e2e8f0",
+        svg: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2.2"><rect x="4" y="6" width="16" height="12" rx="3"/><path d="M8 10l2 2-2 2M12 14h4"/></svg>`
+      },
+    };
+
+    function detectProvider(modelStr) {
+      const m = String(modelStr || "").toLowerCase();
+      if (m.startsWith("gemini") || m.includes("gemini-")) return "gemini";
+      if (m.startsWith("groq") || m.includes("gpt-oss")) return "groq";
+      if (m.startsWith("inferway") || m.includes("qwen")) return "inferway";
+      if (m.startsWith("openai:") || m.includes("gpt-4")) return "openai";
+      if (m.startsWith("openrouter")) return "openrouter";
+      if (m.startsWith("ollama")) return "ollama";
+      return "inferway";
+    }
+
+    function providerBadge(modelStr) {
+      const pid = detectProvider(modelStr);
+      const p = PROVIDER_META[pid] || PROVIDER_META.inferway;
+      const shortModel = String(modelStr || "").replace(/^(inferway|gemini|groq|openai|openrouter|ollama):/, "");
+      return `<div class="prov-chip">
+        <span class="prov-logo" style="background:${p.bg};border:1px solid ${p.color}33;">${p.svg}</span>
+        <div>
+          <div style="font-weight:700;color:#0f172a;font-size:12.6px;">${esc(p.name)}</div>
+          <div class="sub-sm"><code>${esc(shortModel)}</code></div>
+        </div>
+      </div>`;
+    }
+
+    function speedBadge(ms) {
+      if (ms === null || ms === undefined) return `<span class="badge">n/a</span>`;
+      if (ms < 1500) return `<span class="badge b-fast">FAST ${Math.round(ms)} ms</span>`;
+      if (ms < 10000) return `<span class="badge b-med">${(ms / 1000).toFixed(1)} s</span>`;
+      return `<span class="badge b-slow">${(ms / 1000).toFixed(1)} s</span>`;
+    }
+
+    function miniBar(val, color, isWinner = false) {
+      if (val === null || val === undefined) return `<span class="sub-sm">n/a</span>`;
+      const pct = Math.max(0, Math.min(100, Number(val) * 100));
+      const label = isWinner ? `<span class="b-win">${fmt(val)}</span>` : `<strong>${fmt(val)}</strong>`;
+      return `<div class="mini-bar-wrap"><div class="mini-bar"><div class="mini-fill" style="width:${pct}%;background:${color};"></div></div>${label}</div>`;
+    }
+
+    const fmtDelta = (cand, base, hi = true) => {
       if (cand === null || cand === undefined || base === null || base === undefined) return "";
       const diff = Number(cand) - Number(base);
       if (Math.abs(diff) < 0.0005) return `<div class="delta d-flat">±0.000 vs baseline</div>`;
-      const good = higherBetter ? diff > 0 : diff < 0;
+      const good = hi ? diff > 0 : diff < 0;
       return `<div class="delta ${good ? "d-pos" : "d-neg"}">${diff > 0 ? "+" : ""}${diff.toFixed(3)} vs baseline</div>`;
     };
 
     let ALL_RUNS = [];
     let SAMPLE_FILTER = "all";
+    let SORT_KEY = "timestamp";
+    let SORT_DIR = -1;
+
+    window.sortBy = (k) => {
+      if (SORT_KEY === k) SORT_DIR *= -1;
+      else { SORT_KEY = k; SORT_DIR = (k === "p95_latency_ms" || k === "avg_total_tokens" || k === "false_refusal_rate" || k === "empty_response_rate") ? 1 : -1; }
+      render();
+    };
+    window.setFilter = (f) => { SAMPLE_FILTER = f; render(); };
+
+    function getSortVal(r, k) {
+      if (k === "timestamp") return r.timestamp || "";
+      return r.scores[k] ?? -1;
+    }
+
+    function renderProviderSummaryStrip(runs) {
+      const seen = new Map();
+      runs.forEach(r => {
+        const pid = detectProvider(r.model);
+        if (!seen.has(pid)) seen.set(pid, r);
+      });
+      return `<div class="p-legend">${[...seen.entries()].map(([pid, r]) => {
+        const p = PROVIDER_META[pid] || PROVIDER_META.inferway;
+        return `<div class="p-stat">
+          <span class="prov-logo" style="width:30px;height:30px;border-radius:8px;background:${p.bg};border:1px solid ${p.color}44;">${p.svg}</span>
+          <div>
+            <div style="font-size:12.5px;font-weight:800;color:${p.color};">${esc(p.name)}</div>
+            <div class="sub-sm">Factual <b>${fmt(r.scores.factual_correctness_mean, 2)}</b> · Grounded <b>${fmt(r.scores.groundedness_mean, 2)}</b></div>
+          </div>
+        </div>`;
+      }).join("")}</div>`;
+    }
 
     function renderTrendSvg(runs) {
       const ordered = [...runs].reverse();
-      if (ordered.length < 2) {
-        return `<div class="empty" style="padding:28px 8px;">Add at least 2 runs to render trend lines.</div>`;
-      }
-      const w = 520, h = 210, padL = 36, padR = 16, padT = 18, padB = 34;
+      if (ordered.length < 2) return `<div class="empty">Add at least 2 runs to plot trends.</div>`;
+      const w = 540, h = 215, padL = 36, padR = 18, padT = 18, padB = 38;
       const plotW = w - padL - padR, plotH = h - padT - padB;
       const xFor = (i) => padL + (i / (ordered.length - 1)) * plotW;
       const yFor = (v) => padT + (1 - Math.max(0, Math.min(1, v))) * plotH;
       const series = [
-        ["Factual", "factual_correctness_mean", "#2563eb"],
+        ["Factual", "factual_correctness_mean", "#4f46e5"],
         ["Grounded", "groundedness_mean", "#0d9488"],
-        ["Cit. Prec.", "citation_precision", "#7c3aed"],
+        ["Cit. Prec.", "citation_precision", "#2563eb"],
         ["Refusal", "refusal_recall", "#d97706"],
       ];
       const grid = [0, 0.25, 0.5, 0.75, 1].map(v =>
@@ -113,15 +236,13 @@
         const pts = ordered.map((r, i) => [i, r.scores[key]]).filter(([, v]) => v !== null && v !== undefined);
         if (pts.length < 2) return "";
         const d = pts.map(([i, v], idx) => `${idx === 0 ? "M" : "L"}${xFor(i).toFixed(1)},${yFor(v).toFixed(1)}`).join(" ");
-        const dots = pts.map(([i, v]) => `<circle cx="${xFor(i).toFixed(1)}" cy="${yFor(v).toFixed(1)}" r="3.5" fill="${color}"/>`).join("");
-        return `<path d="${d}" fill="none" stroke="${color}" stroke-width="2.2"/>${dots}`;
+        const dots = pts.map(([i, v]) => `<circle cx="${xFor(i).toFixed(1)}" cy="${yFor(v).toFixed(1)}" r="4" fill="#fff" stroke="${color}" stroke-width="2.2"/>`).join("");
+        return `<path d="${d}" fill="none" stroke="${color}" stroke-width="2.4"/>${dots}`;
       }).join("");
       const xLabels = ordered.map((r, i) =>
-        `<text x="${xFor(i)}" y="${h - 10}" text-anchor="middle" font-size="9.5" fill="#64748b">${esc((r.config_name || "").slice(0, 14))}</text>`
+        `<text x="${xFor(i)}" y="${h - 11}" text-anchor="middle" font-size="9.5" fill="#64748b">${esc((detectProvider(r.model) + " " + (r.config_name || "").slice(-6)).slice(0, 14))}</text>`
       ).join("");
-      const legend = series.map(([label, , color]) =>
-        `<span style="font-size:11.5px;margin-right:12px;"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${color};margin-right:4px;"></span>${label}</span>`
-      ).join("");
+      const legend = series.map(([lbl, , c]) => `<span style="font-size:11.5px;margin-right:12px;font-weight:600;"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${c};margin-right:4px;"></span>${lbl}</span>`).join("");
       return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}">${grid}${lines}${xLabels}</svg><div style="margin-top:4px;">${legend}</div>`;
     }
 
@@ -146,127 +267,134 @@
       const filtered = filterSamples(latest.per_sample, SAMPLE_FILTER);
       const chips = [
         ["all", `All (${(latest.per_sample || []).length})`],
-        ["empty", `Empty/Truncated (${filterSamples(latest.per_sample, "empty").length})`],
-        ["false_refusal", `False Refusals (${filterSamples(latest.per_sample, "false_refusal").length})`],
+        ["empty", `Empty (${filterSamples(latest.per_sample, "empty").length})`],
+        ["false_refusal", `False Refusal (${filterSamples(latest.per_sample, "false_refusal").length})`],
         ["hallucinated", `Hallucinated Cit. (${filterSamples(latest.per_sample, "hallucinated").length})`],
-        ["low_grounded", `Low Groundedness (${filterSamples(latest.per_sample, "low_grounded").length})`],
+        ["low_grounded", `Low Grounded (${filterSamples(latest.per_sample, "low_grounded").length})`],
       ];
-      const rowsHtml = filtered.length ? filtered.map(r => {
+      const rows = filtered.length ? filtered.map(r => {
         const st = sampleStatus(r);
-        const bcls = st === "answered" ? "b-answered" : (st === "refused" ? "b-refused" : "b-empty");
+        const bc = st === "answered" ? "b-answered" : (st === "refused" ? "b-refused" : "b-empty");
         return `<tr>
-          <td><code>${esc(r.id)}</code><div class="sub">${r.answerable ? "answerable" : "unanswerable"}</div></td>
-          <td><span class="badge ${bcls}">${esc(st)}</span></td>
-          <td style="max-width:260px;">${esc(r.question)}</td>
+          <td><code>${esc(r.id)}</code><div class="sub-sm">${r.answerable ? "answerable" : "unanswerable"}</div></td>
+          <td><span class="badge ${bc}">${esc(st)}</span></td>
+          <td style="max-width:250px;">${esc(r.question)}</td>
           <td style="max-width:340px;">${esc(r.answer || "(empty response)")}</td>
-          <td>${fmt(r.factual_correctness, 2)} / ${fmt(r.groundedness, 2)}</td>
-          <td><code>${esc((r.cited_ids || []).join(", ") || "none")}</code></td>
+          <td><strong>${fmt(r.factual_correctness, 2)}</strong> / <strong>${fmt(r.groundedness, 2)}</strong></td>
+          <td><code>${esc((r.cited_ids || []).join(", ") || "none")}</code>${r.citation_support !== null && r.citation_support !== undefined ? `<div class="sub-sm">support: ${fmt(r.citation_support, 2)}</div>` : ""}</td>
         </tr>`;
       }).join("") : `<tr><td colspan="6" class="empty">No samples match this filter.</td></tr>`;
 
-      return `
-        <div class="card section">
-          <h2>
-            <span>Per-Sample Explorer — ${esc(latest.run_id)}</span>
-            <div class="filters">
-              ${chips.map(([k, lbl]) => `<button class="fbtn ${SAMPLE_FILTER === k ? "active" : ""}" onclick="setFilter('${k}')">${esc(lbl)}</button>`).join("")}
-            </div>
-          </h2>
-          <div class="scroll-x">
-            <table>
-              <thead><tr><th>ID</th><th>Status</th><th>Question</th><th>Answer</th><th>Fact / Grd</th><th>Citations</th></tr></thead>
-              <tbody>${rowsHtml}</tbody>
-            </table>
-          </div>
-        </div>`;
+      return `<div class="card section">
+        <h2><span>Per-Sample Explorer — ${esc(latest.run_id)}</span><div class="filters">${chips.map(([k, l]) => `<button class="fbtn ${SAMPLE_FILTER === k ? "active" : ""}" onclick="setFilter('${k}')">${esc(l)}</button>`).join("")}</div></h2>
+        <div class="scroll-x"><table><thead><tr><th>ID</th><th>Status</th><th>Question</th><th>Answer</th><th>Fact / Grd</th><th>Citations</th></tr></thead><tbody>${rows}</tbody></table></div>
+      </div>`;
     }
-
-    window.setFilter = (f) => { SAMPLE_FILTER = f; render(); };
 
     function render() {
       const root = document.getElementById("content");
       if (!ALL_RUNS.length) {
-        root.innerHTML = `<div class="card empty"><h2 style="color:#0f172a;margin-top:0;">No evaluation runs yet</h2><p>Run <code>lm-eval run --config configs/job_baseline.yaml</code> and score with <code>python -m app.scorer</code>.</p></div>`;
+        root.innerHTML = `<div class="card empty">No evaluation runs found yet.</div>`;
         return;
       }
       const latest = ALL_RUNS[0];
       const base = ALL_RUNS.length > 1 ? ALL_RUNS[ALL_RUNS.length - 1] : null;
       const s = latest.scores;
       const bs = base ? base.scores : {};
-      const emptyRate = s.empty_response_rate ?? (latest.per_sample ? filterSamples(latest.per_sample, "empty").length / Math.max(1, latest.per_sample.length) : 0);
-      const genLatText = s.p95_latency_ms !== null && s.p95_latency_ms !== undefined ? `${fmt(s.p95_latency_ms, 1)} ms` : "n/a";
-      const retLatText = s.p95_retrieval_latency_ms !== null && s.p95_retrieval_latency_ms !== undefined ? `${fmt(s.p95_retrieval_latency_ms, 2)} ms` : "n/a";
+      const emptyRate = s.empty_response_rate ?? 0;
+
+      const sorted = [...ALL_RUNS].sort((a, b) => {
+        const av = getSortVal(a, SORT_KEY), bv = getSortVal(b, SORT_KEY);
+        if (av < bv) return -1 * SORT_DIR;
+        if (av > bv) return 1 * SORT_DIR;
+        return 0;
+      });
+      const bestFact = Math.max(...ALL_RUNS.map(r => r.scores.factual_correctness_mean ?? -1));
+      const bestGrd = Math.max(...ALL_RUNS.map(r => r.scores.groundedness_mean ?? -1));
+      const bestCit = Math.max(...ALL_RUNS.map(r => r.scores.citation_precision ?? -1));
+      const minLat = Math.min(...ALL_RUNS.filter(r => r.scores.p95_latency_ms != null).map(r => r.scores.p95_latency_ms));
 
       const bars = [
-        ["Factual Correctness", s.factual_correctness_mean, ""],
-        ["Groundedness", s.groundedness_mean, "teal"],
-        ["Citation Validity", s.citation_validity_rate, "teal"],
-        ["Citation Precision", s.citation_precision, ""],
-        ["Citation Recall", s.citation_recall, ""],
-        ["Refusal Recall", s.refusal_recall, "amber"],
-        ["False Refusal (semantic)", s.false_refusal_rate, "red"],
-        ["Empty / Truncated Rate", emptyRate, "red"],
-        ["Hallucinated Citations", s.hallucinated_citation_rate, "red"],
+        ["Factual Correctness", s.factual_correctness_mean, "linear-gradient(90deg,#4f46e5,#6366f1)"],
+        ["Groundedness (Faithfulness)", s.groundedness_mean, "linear-gradient(90deg,#0d9488,#14b8a6)"],
+        ["Citation Validity", s.citation_validity_rate, "linear-gradient(90deg,#0284c7,#38bdf8)"],
+        ["Citation Precision", s.citation_precision, "linear-gradient(90deg,#2563eb,#60a5fa)"],
+        ["Citation Recall", s.citation_recall, "linear-gradient(90deg,#7c3aed,#a78bfa)"],
+        ["Refusal Recall", s.refusal_recall, "linear-gradient(90deg,#d97706,#fbbf24)"],
+        ["False Refusal (semantic)", s.false_refusal_rate, "#dc2626"],
+        ["Empty / Truncated Rate", emptyRate, "#ef4444"],
+        ["Hallucinated Citations", s.hallucinated_citation_rate, "#b91c1c"],
       ];
 
+      const arrow = (k) => (SORT_KEY === k ? (SORT_DIR === 1 ? " ▲" : " ▼") : "");
       root.innerHTML = `
+        ${renderProviderSummaryStrip(ALL_RUNS)}
         <div class="grid">
-          <div class="card"><div class="kpi-label">Latest Run</div><div class="kpi-value" style="font-size:16px;">${esc(latest.config_name)}</div><div class="sub">${esc(latest.model)}</div></div>
-          <div class="card"><div class="kpi-label">Factual Correctness</div><div class="kpi-value">${fmt(s.factual_correctness_mean)}</div>${fmtDelta(s.factual_correctness_mean, bs.factual_correctness_mean, true)}</div>
-          <div class="card"><div class="kpi-label">Groundedness</div><div class="kpi-value">${fmt(s.groundedness_mean)}</div>${fmtDelta(s.groundedness_mean, bs.groundedness_mean, true)}</div>
-          <div class="card"><div class="kpi-label">Citation Precision</div><div class="kpi-value">${fmt(s.citation_precision)}</div>${fmtDelta(s.citation_precision, bs.citation_precision, true)}</div>
-          <div class="card"><div class="kpi-label">Refusal Recall</div><div class="kpi-value">${fmt(s.refusal_recall)}</div>${fmtDelta(s.refusal_recall, bs.refusal_recall, true)}</div>
-          <div class="card"><div class="kpi-label">Empty / Truncated</div><div class="kpi-value">${fmt(emptyRate)}</div><div class="sub">Judge: ${esc(s.judge_backend || "unknown")}</div></div>
-          <div class="card"><div class="kpi-label">Gen / Ret p95</div><div class="kpi-value" style="font-size:18px;">${esc(genLatText)}</div><div class="sub">BM25 ret: ${esc(retLatText)}</div></div>
-          <div class="card"><div class="kpi-label">Avg Tokens</div><div class="kpi-value">${fmt(s.avg_total_tokens, 1)}</div><div class="sub">${s.candidate_tokens_recorded ? "cand + judge" : "judge only"}</div></div>
+          <div class="card kpi-card" style="--accent-line:linear-gradient(90deg,#4f46e5,#818cf8);"><div class="kpi-label">Factual Correctness</div><div class="kpi-value">${fmt(s.factual_correctness_mean)}</div>${fmtDelta(s.factual_correctness_mean, bs.factual_correctness_mean, true)}</div>
+          <div class="card kpi-card" style="--accent-line:linear-gradient(90deg,#0d9488,#2dd4bf);"><div class="kpi-label">Groundedness</div><div class="kpi-value">${fmt(s.groundedness_mean)}</div>${fmtDelta(s.groundedness_mean, bs.groundedness_mean, true)}</div>
+          <div class="card kpi-card" style="--accent-line:linear-gradient(90deg,#2563eb,#60a5fa);"><div class="kpi-label">Citation Precision</div><div class="kpi-value">${fmt(s.citation_precision)}</div>${fmtDelta(s.citation_precision, bs.citation_precision, true)}</div>
+          <div class="card kpi-card" style="--accent-line:linear-gradient(90deg,#d97706,#fbbf24);"><div class="kpi-label">Refusal Recall</div><div class="kpi-value">${fmt(s.refusal_recall)}</div>${fmtDelta(s.refusal_recall, bs.refusal_recall, true)}</div>
+          <div class="card kpi-card" style="--accent-line:linear-gradient(90deg,#059669,#34d399);"><div class="kpi-label">Empty / Truncated</div><div class="kpi-value">${fmt(emptyRate)}</div><div class="sub-sm">Judge errors: ${esc(s.judge_error_count ?? 0)}</div></div>
+          <div class="card kpi-card" style="--accent-line:linear-gradient(90deg,#ea580c,#fb923c);"><div class="kpi-label">Gen p95 Latency</div><div class="kpi-value" style="font-size:20px;">${s.p95_latency_ms != null ? (s.p95_latency_ms < 1000 ? `${Math.round(s.p95_latency_ms)} ms` : `${(s.p95_latency_ms/1000).toFixed(1)} s`) : "n/a"}</div><div class="sub-sm">BM25 ret: ${fmt(s.p95_retrieval_latency_ms, 2)} ms</div></div>
+          <div class="card kpi-card" style="--accent-line:linear-gradient(90deg,#64748b,#94a3b8);"><div class="kpi-label">Avg Total Tokens</div><div class="kpi-value">${fmt(s.avg_total_tokens, 0)}</div><div class="sub-sm">${s.candidate_tokens_recorded ? "cand + judge" : "judge only"}</div></div>
         </div>
 
         <div class="two-col">
           <div class="card">
-            <h2 style="margin-top:0;">Quality Breakdown — ${esc(latest.run_id)}</h2>
-            ${bars.map(([label, val, cls]) => {
-              const pct = val === null || val === undefined ? 0 : Math.max(0, Math.min(100, val * 100));
-              return `<div class="bar-row"><span>${esc(label)}</span><div class="bar-track"><div class="bar-fill ${cls}" style="width:${pct}%"></div></div><span style="text-align:right;font-weight:700;">${fmt(val)}</span></div>`;
+            <h2 style="margin-top:0;">Quality Breakdown — ${esc(latest.config_name)}</h2>
+            ${bars.map(([lbl, v, bg]) => {
+              const pct = v == null ? 0 : Math.max(0, Math.min(100, v * 100));
+              return `<div class="bar-row"><span>${esc(lbl)}</span><div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${bg};"></div></div><span style="text-align:right;font-weight:700;">${fmt(v)}</span></div>`;
             }).join("")}
           </div>
           <div class="card">
-            <h2 style="margin-top:0;">Trend Across Runs (${ALL_RUNS.length})</h2>
+            <h2 style="margin-top:0;">Cross-Run Quality Trend (${ALL_RUNS.length} runs)</h2>
             ${renderTrendSvg(ALL_RUNS)}
           </div>
         </div>
 
         <div class="card section scroll-x">
-          <h2>Run History (${ALL_RUNS.length}) <span class="badge">Judge errors: ${esc(s.judge_error_count ?? 0)}</span></h2>
+          <h2>Enterprise Model Leaderboard <span class="sub-sm">Click any column header to sort · Best metric highlighted</span></h2>
           <table>
-            <thead><tr><th>Run ID</th><th>Model</th><th>Judge</th><th>Factual</th><th>Grounded</th><th>Cit. Prec.</th><th>Refusal</th><th>False Ref.</th><th>Empty</th><th>Tokens</th></tr></thead>
+            <thead>
+              <tr>
+                <th onclick="sortBy('timestamp')">Provider / Model${arrow('timestamp')}</th>
+                <th onclick="sortBy('factual_correctness_mean')">Factual${arrow('factual_correctness_mean')}</th>
+                <th onclick="sortBy('groundedness_mean')">Grounded${arrow('groundedness_mean')}</th>
+                <th onclick="sortBy('citation_precision')">Cit. Prec.${arrow('citation_precision')}</th>
+                <th onclick="sortBy('refusal_recall')">Refusal${arrow('refusal_recall')}</th>
+                <th onclick="sortBy('false_refusal_rate')">False Ref.${arrow('false_refusal_rate')}</th>
+                <th onclick="sortBy('p95_latency_ms')">p95 Latency${arrow('p95_latency_ms')}</th>
+                <th onclick="sortBy('avg_total_tokens')">Avg Tokens${arrow('avg_total_tokens')}</th>
+                <th>Judge</th>
+              </tr>
+            </thead>
             <tbody>
-              ${ALL_RUNS.map(r => {
+              ${sorted.map(r => {
                 const m = r.scores;
-                const er = m.empty_response_rate ?? (r.per_sample ? filterSamples(r.per_sample, "empty").length / Math.max(1, r.per_sample.length) : 0);
+                const isFastest = m.p95_latency_ms != null && Math.abs(m.p95_latency_ms - minLat) < 0.01;
                 return `<tr>
-                  <td><code>${esc(r.run_id)}</code></td>
-                  <td>${esc(r.model)}</td>
-                  <td><code>${esc(m.judge_backend || "unknown")}</code></td>
-                  <td>${fmt(m.factual_correctness_mean)}</td>
-                  <td>${fmt(m.groundedness_mean)}</td>
-                  <td>${fmt(m.citation_precision)}</td>
-                  <td>${fmt(m.refusal_recall)}</td>
+                  <td>${providerBadge(r.model)}<div class="sub-sm" style="margin-left:29px;">${esc(r.config_name)} · n=${m.num_samples}</div></td>
+                  <td>${miniBar(m.factual_correctness_mean, "#4f46e5", m.factual_correctness_mean === bestFact && ALL_RUNS.length > 1)}</td>
+                  <td>${miniBar(m.groundedness_mean, "#0d9488", m.groundedness_mean === bestGrd && ALL_RUNS.length > 1)}</td>
+                  <td>${miniBar(m.citation_precision, "#2563eb", m.citation_precision === bestCit && ALL_RUNS.length > 1)}</td>
+                  <td><strong>${fmt(m.refusal_recall)}</strong></td>
                   <td>${fmt(m.false_refusal_rate)}</td>
-                  <td>${fmt(er)}</td>
-                  <td>${fmt(m.avg_total_tokens, 1)}</td>
+                  <td>${isFastest && ALL_RUNS.length > 1 ? `<span class="b-win">FASTEST ${Math.round(m.p95_latency_ms)} ms</span>` : speedBadge(m.p95_latency_ms)}</td>
+                  <td><strong>${fmt(m.avg_total_tokens, 0)}</strong></td>
+                  <td><code>${esc(m.judge_backend || "unknown")}</code></td>
                 </tr>`;
               }).join("")}
             </tbody>
           </table>
         </div>
-
         ${renderExplorer(latest)}`;
     }
 
     async function load() {
       if (STATIC_URL) {
         document.getElementById("staticBanner").style.display = "block";
-        document.getElementById("nav").innerHTML = `<a href="./" class="active">Dashboard (Static)</a><a href="https://github.com/Charubha/llm-evaluation" target="_blank">GitHub Repo</a>`;
+        document.getElementById("nav").innerHTML = `<a href="./" class="active">Leaderboard (Live Snapshot)</a><a href="https://github.com/Charubha/llm-evaluation" target="_blank">GitHub Repo</a>`;
       }
       try {
         const res = await fetch(STATIC_URL || "/runs");

@@ -117,3 +117,34 @@ def test_json_judge_scores_and_counts_errors_separately():
     assert res.prompt_tokens == 100
     assert res.completion_tokens == 24
     assert res.per_sample["q-3"]["groundedness"] is None
+
+
+def test_citation_support_and_confidence_intervals():
+    from app.stats import mean_ci_95, wilson_ci_95
+
+    supported = score_citation_sample(
+        answer="Missing headers return HTTP 401 Unauthorized [authentication#api-keys].",
+        retrieved_doc_ids=["authentication#api-keys"],
+        gold_doc_ids=["authentication#api-keys"],
+        answerable=True,
+        chunk_text_map={
+            "authentication#api-keys": "Missing or malformed headers return HTTP 401 Unauthorized."
+        },
+    )
+    unsupported = score_citation_sample(
+        answer="Quantum teleportation costs fifty dollars monthly [authentication#api-keys].",
+        retrieved_doc_ids=["authentication#api-keys"],
+        gold_doc_ids=["authentication#api-keys"],
+        answerable=True,
+        chunk_text_map={
+            "authentication#api-keys": "Missing or malformed headers return HTTP 401 Unauthorized."
+        },
+    )
+    assert supported["citation_support"] is not None and supported["citation_support"] >= 0.8
+    assert unsupported["citation_support"] is not None and unsupported["citation_support"] < 0.2
+
+    lo, hi = wilson_ci_95(8, 10)
+    assert 0.4 <= lo <= 0.8 <= hi <= 1.0
+    m_lo, m_hi = mean_ci_95([0.8, 0.9, 1.0])
+    assert 0.7 <= m_lo <= 0.9 <= m_hi <= 1.0
+

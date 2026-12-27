@@ -95,8 +95,45 @@ class GateResult(BaseModel):
     markdown_report: str = ""
 
 
+class ProviderModelsRequest(BaseModel):
+    provider: str = "inferway"
+    api_key: str | None = None
+    base_url: str | None = None
+
+
+class JudgeTarget(BaseModel):
+    provider: str = "inferway"
+    model: str | None = None
+    api_key: str | None = None
+    base_url: str | None = None
+
+
+class BenchmarkTarget(BaseModel):
+    label: str | None = Field(default=None, max_length=64)
+    provider: str = "inferway"
+    model: str = Field(..., min_length=1, max_length=160)
+    api_key: str | None = None
+    base_url: str | None = None
+    prompt_version: Literal["v1", "v2"] = "v2"
+    rag_method: Literal["bm25", "tfidf"] = "bm25"
+    top_k: int = Field(default=3, ge=1, le=8)
+    max_tokens: int = Field(default=1024, ge=64, le=4096)
+    temperature: float = Field(default=0.0, ge=0.0, le=1.0)
+
+
+class BenchmarkRequest(BaseModel):
+    targets: list[BenchmarkTarget] = Field(..., min_length=1, max_length=6)
+    dataset: Literal["dev_smoke", "golden_v1"] = "dev_smoke"
+    limit: int | None = Field(default=None, ge=1, le=30)
+    run_judge: bool = True
+    judge: JudgeTarget | None = None
+
+
 class InferRequest(BaseModel):
     question: str = Field(..., min_length=1, max_length=2000)
+    provider: str = "inferway"
+    api_key: str | None = None
+    base_url: str | None = None
     rag_method: Literal["bm25", "tfidf"] = "bm25"
     top_k: int = Field(default=3, ge=1, le=8)
     prompt_version: Literal["v1", "v2"] = "v2"
@@ -104,6 +141,7 @@ class InferRequest(BaseModel):
     temperature: float = Field(default=0.0, ge=0.0, le=1.0)
     model: str | None = None
     run_judge: bool = False
+    judge: JudgeTarget | None = None
 
 
 class InferResponse(BaseModel):
@@ -111,6 +149,7 @@ class InferResponse(BaseModel):
     answer: str
     status: Literal["answered", "refused", "empty_truncated"]
     finish_reason: str | None = None
+    provider: str = "inferway"
     model: str
     prompt_version: str
     rag_method: str

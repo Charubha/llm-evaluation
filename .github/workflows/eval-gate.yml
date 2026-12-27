@@ -20,6 +20,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
       - name: Install dev dependencies
         run: |
           python -m pip install --upgrade pip
@@ -29,7 +30,7 @@ jobs:
       - name: Run offline unit tests
         run: pytest -v --tb=short
 
-  smoke-eval-gate:
+  multi-provider-eval-gate:
     needs: unit-tests
     runs-on: ubuntu-latest
     permissions:
@@ -38,88 +39,73 @@ jobs:
     env:
       OPENAI_API_KEY: ${{ secrets.INFERWAY_API_KEY }}
       INFERWAY_API_KEY: ${{ secrets.INFERWAY_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       INFERWAY_BASE_URL: https://api.inferway.ai/v1
-      INFERWAY_MODEL: qwen/qwen4-35b-a3b-uncensored
-      INFERWAY_JUDGE_MODEL: qwen/qwen4-35b-a3b-uncensored
     steps:
-      - name: Check Inferway API secret
-        id: check_secret
+      - name: Detect configured provider secrets
+        id: detect
         run: |
-          if [ -n "${INFERWAY_API_KEY}" ]; then
+          ACTIVE=""
+          if [ -n "${GROQ_API_KEY}" ]; then ACTIVE="${ACTIVE}groq,"; fi
+          if [ -n "${INFERWAY_API_KEY}" ]; then ACTIVE="${ACTIVE}inferway,"; fi
+          if [ -n "${GEMINI_API_KEY}" ]; then ACTIVE="${ACTIVE}gemini,"; fi
+          ACTIVE="${ACTIVE%,}"
+          echo "providers=${ACTIVE}" >> "$GITHUB_OUTPUT"
+          if [ -n "${ACTIVE}" ]; then
             echo "enabled=true" >> "$GITHUB_OUTPUT"
+            echo "Active CI providers: ${ACTIVE}"
           else
             echo "enabled=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::INFERWAY_API_KEY secret is not set; skipping live evaluation gate."
+            echo "::notice::No provider API key secrets set; skipping live eval gate."
           fi
 
       - uses: actions/checkout@v4
-        if: steps.check_secret.outputs.enabled == 'true'
+        if: steps.detect.outputs.enabled == 'true'
       - uses: actions/setup-python@v5
-        if: steps.check_secret.outputs.enabled == 'true'
+        if: steps.detect.outputs.enabled == 'true'
         with:
           python-version: "3.12"
           cache: pip
-      - name: Install project with lm_eval[api]
-        if: steps.check_secret.outputs.enabled == 'true'
+      - name: Install project
+        if: steps.detect.outputs.enabled == 'true'
         run: pip install -e ".[dev]"
 
-      - name: Choose suite (full on nightly, smoke on PR/push/manual)
-        id: suite
-        if: steps.check_secret.outputs.enabled == 'true'
-        run: |
-          if [ "${{ github.event_name }}" = "schedule" ]; then
-            echo "job=configs/job_candidate.yaml" >> "$GITHUB_OUTPUT"
-            echo "dataset=datasets/api_docs_v1/enriched_bm25_k3.jsonl" >> "$GITHUB_OUTPUT"
-            echo "out=results/candidate" >> "$GITHUB_OUTPUT"
-            echo "task=api_docs_v1_prompt_v2" >> "$GITHUB_OUTPUT"
-          else
-            echo "job=configs/job_pr_smoke.yaml" >> "$GITHUB_OUTPUT"
-            echo "dataset=datasets/api_docs_v1/dev_smoke.jsonl" >> "$GITHUB_OUTPUT"
-            echo "out=results/pr_smoke" >> "$GITHUB_OUTPUT"
-            echo "task=api_docs_v1_smoke" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Rebuild RAG-enriched dataset & smoke slice
-        if: steps.check_secret.outputs.enabled == 'true'
+        if: steps.detect.outputs.enabled == 'true'
         run: python -m app.rag_prep --method bm25 --top-k 3 --smoke-out datasets/api_docs_v1/dev_smoke.jsonl --write-manifest
 
-      - name: Run lm-eval & score
-        if: steps.check_secret.outputs.enabled == 'true'
+      - name: Run multi-provider benchmark & fail-closed gate
+        if: steps.detect.outputs.enabled == 'true'
         run: |
-          python -m lm_eval run --config "${{ steps.suite.outputs.job }}"
-          python -m app.scorer \
-            --dataset "${{ steps.suite.outputs.dataset }}" \
-            --run-dir "${{ steps.suite.outputs.out }}" \
-            --config-name "ci_${{ github.run_number }}" \
-            --task "${{ steps.suite.outputs.task }}" \
-            --model "$INFERWAY_MODEL"
-
-      - name: Enforce fail-closed regression gate
-        if: steps.check_secret.outputs.enabled == 'true'
-        run: |
-          python -m app.comparator \
+          DATASET="datasets/api_docs_v1/dev_smoke.jsonl"
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            DATASET="datasets/api_docs_v1/raw_qa.jsonl"
+          fi
+          python scripts/ci_benchmark.py \
+            --providers "${{ steps.detect.outputs.providers }}" \
+            --dataset "$DATASET" \
             --baseline baselines/main.json \
-            --candidate "${{ steps.suite.outputs.out }}/scores.json" \
             --thresholds configs/thresholds.yaml \
-            --out-md "${{ steps.suite.outputs.out }}/gate_report.md"
+            --out-dir results/ci \
+            --out-md results/ci/gate_report.md
 
       - name: Upload evaluation artifacts
-        if: always() && steps.check_secret.outputs.enabled == 'true'
+        if: always() && steps.detect.outputs.enabled == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: eval-report-${{ github.run_number }}
           path: |
-            ${{ steps.suite.outputs.out }}/scores.json
-            ${{ steps.suite.outputs.out }}/summary.md
-            ${{ steps.suite.outputs.out }}/gate_report.md
+            results/ci/gate_report.md
+            results/ci/**/scores.json
 
       - name: Upsert PR diff comment
-        if: always() && steps.check_secret.outputs.enabled == 'true' && github.event_name == 'pull_request'
+        if: always() && steps.detect.outputs.enabled == 'true' && github.event_name == 'pull_request'
         uses: actions/github-script@v7
         with:
           script: |
             const fs = require('fs');
-            const path = '${{ steps.suite.outputs.out }}/gate_report.md';
+            const path = 'results/ci/gate_report.md';
             if (!fs.existsSync(path)) return;
             const marker = '<!-- llm-eval-gate -->';
             const body = marker + '\n' + fs.readFileSync(path, 'utf8');

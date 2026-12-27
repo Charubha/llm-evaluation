@@ -132,6 +132,11 @@ def score_run(
             retrieved_doc_ids=rec.get("retrieved_doc_ids", []),
             gold_doc_ids=rec.get("gold_doc_ids", []),
             answerable=rec["answerable"],
+            chunk_text_map={
+                c["chunk_id"].lower(): c["text"]
+                for c in rec.get("retrieved_chunks", [])
+                if "chunk_id" in c and "text" in c
+            },
         )
         is_empty = is_empty_response(answer)
         did_refuse = detect_refusal(answer)

@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LLM Eval Studio — BYOK Multi-Provider Platform</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #dfe6f2;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: #eef2ff;
+      --green: #059669;
+      --green-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --teal: #0d9488;
+      --radius: 14px;
+      --shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+    .topbar {
+      background: #0f172a; color: #f8fafc; padding: 12px 28px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+      position: sticky; top: 0; z-index: 30; box-shadow: 0 2px 12px rgba(15, 23, 42, 0.18);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo { width: 32px; height: 32px; border-radius: 9px; background: linear-gradient(135deg, #4f46e5, #0d9488); display: grid; place-items: center; font-weight: 900; font-size: 14px; color: #fff; }
+    .brand h1 { margin: 0; font-size: 16.5px; letter-spacing: -0.01em; }
+    .brand span { font-size: 11px; color: #94a3b8; display: block; }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab {
+      border: 1px solid #334155; background: #1e293b; color: #cbd5e1;
+      padding: 7px 14px; border-radius: 999px; font-size: 12.8px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s ease; text-decoration: none;
+    }
+    .tab:hover { background: #334155; color: #fff; }
+    .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .right-status { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #cbd5e1; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; display: inline-block; }
+    .dot.warn { background: #f59e0b; }
+
+    .container { max-width: 1320px; margin: 22px auto; padding: 0 24px 48px; }
+    .notice {
+      background: var(--accent-soft); border: 1px solid #c7d2fe; color: #312e81;
+      padding: 11px 16px; border-radius: 11px; font-size: 12.8px; margin-bottom: 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; flex-wrap: wrap; }
+    .section-head h2 { margin: 0; font-size: 17px; }
+    .muted { color: var(--muted); font-size: 12.5px; }
+
+    .provider-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 16px; }
+    .p-card { display: flex; flex-direction: column; gap: 10px; position: relative; }
+    .p-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .p-title { font-size: 15px; font-weight: 800; margin: 0; }
+    .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #f1f5f9; color: #334155; }
+    .pill-green { background: var(--green-soft); color: var(--green); border: 1px solid #a7f3d0; }
+    .pill-indigo { background: var(--accent-soft); color: var(--accent); border: 1px solid #c7d2fe; }
+    .pill-amber { background: var(--amber-soft); color: var(--amber); border: 1px solid #fde68a; }
+    .pill-red { background: var(--red-soft); color: var(--red); border: 1px solid #fecaca; }
+
+    label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%; border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px;
+      font-size: 13.5px; font-family: inherit; background: #fff; color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus { outline: 2px solid #c7d2fe; border-color: var(--accent); }
+    textarea { min-height: 88px; resize: vertical; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .btn {
+      border: 1px solid transparent; border-radius: 9px; padding: 9px 14px; font-size: 13px;
+      font-weight: 700; cursor: pointer; transition: all 0.15s ease; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-ghost { background: #f1f5f9; color: var(--text); border-color: var(--border); }
+    .btn-ghost:hover { background: #e2e8f0; }
+    .btn-danger { background: var(--red-soft); color: var(--red); border-color: #fecaca; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .target-row {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px;
+      padding: 12px 14px; margin-bottom: 10px;
+      display: grid; grid-template-columns: 1.1fr 1.6fr 0.75fr 0.75fr 0.6fr auto; gap: 10px; align-items: end;
+    }
+    @media (max-width: 980px) { .target-row { grid-template-columns: 1fr 1fr; } }
+
+    .progress-wrap { margin-top: 14px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px; padding: 14px; }
+    .bar-bg { background: #e2e8f0; border-radius: 999px; height: 12px; overflow: hidden; margin-top: 8px; }
+    .bar-fg { background: linear-gradient(90deg, #4f46e5, #0d9488); height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 9px; border-bottom: 1px solid #eef2f7; vertical-align: middle; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .winner { background: var(--green-soft); color: var(--green); font-weight: 800; border-radius: 6px; padding: 2px 7px; display: inline-block; }
+
+    .pg-layout { display: grid; grid-template-columns: 380px 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 980px) { .pg-layout { grid-template-columns: 1fr; } }
+    .pg-results { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .pg-results.compare { grid-template-columns: 1fr 1fr; }
+    @media (max-width: 1180px) { .pg-results.compare { grid-template-columns: 1fr; } }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+    .chip { font-size: 11.5px; background: #f1f5f9; border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px; cursor: pointer; }
+    .chip:hover { background: #e2e8f0; }
+    .ans-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin: 12px 0; font-size: 14px; line-height: 1.55; white-space: pre-wrap; min-height: 54px; }
+    .cit-valid { background: #dcfce7; color: #166534; padding: 1px 6px; border-radius: 5px; font-family: Consolas, monospace; font-size: 12px; font-weight: 700; }
+    .cit-bad { background: #fee2e2; color: #991b1b; padding: 1px 6px; border-radius: 5px; font-family: Consolas, monospace; font-size: 12px; font-weight: 700; text-decoration: underline wavy #dc2626; }
+    details { border: 1px solid var(--border); border-radius: 9px; padding: 8px 12px; margin-top: 8px; }
+    summary { cursor: pointer; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+    .chunk { margin-top: 8px; padding: 8px 10px; background: var(--surface-2); border-left: 3px solid var(--teal); border-radius: 4px; font-size: 12.2px; }
+    .hidden { display: none !important; }
+    .err-box { background: var(--red-soft); border: 1px solid #fecaca; color: #991b1b; padding: 11px 14px; border-radius: 10px; font-size: 13px; }
+    .scroll-x { overflow-x: auto; }
+    code { background: #f1f5f9; padding: 2px 5px; border-radius: 5px; font-size: 11.8px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">EV</div>
+      <div>
+        <h1>LLM Eval Studio</h1>
+        <span>BYOK Multi-Provider Evaluation &amp; Benchmark Platform</span>
+      </div>
+    </div>
+    <nav class="tabs">
+      <button class="tab active" data-tab="providers">🔑 Providers (BYOK)</button>
+      <button class="tab" data-tab="benchmark">📊 Benchmark</button>
+      <button class="tab" data-tab="playground">⚡ Playground</button>
+      <a class="tab" href="/dashboard">📈 Dashboard</a>
+      <a class="tab" href="/metrics" target="_blank">/metrics</a>
+      <a class="tab" href="/docs" target="_blank">/docs</a>
+    </nav>
+    <div class="right-status" id="connStatus">
+      <span class="dot warn"></span> Loading providers…
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="notice">
+      <div>
+        <strong>Privacy-First BYOK:</strong> API keys you paste here stay <strong>only in your browser's <code>sessionStorage</code></strong> and are sent per request in memory. They are <strong>never</strong> written to disk, SQLite, logs, or exported reports.
+      </div>
+      <button class="btn btn-ghost" id="clearAllKeysBtn" style="padding:6px 11px;font-size:12px;">Clear All Session Keys</button>
+    </div>
+
+    <!-- TAB 1: PROVIDERS (BYOK VAULT) -->
+    <section id="tab-providers">
+      <div class="section-head">
+        <div>
+          <h2>Connect LLM Providers</h2>
+          <div class="muted">Paste your own key for any OpenAI-compatible provider, click <b>Verify &amp; Load Models</b>, then benchmark them head-to-head.</div>
+        </div>
+      </div>
+      <div id="providerGrid" class="provider-grid"></div>
+    </section>
+
+    <!-- TAB 2: MULTI-PROVIDER BENCHMARK -->
+    <section id="tab-benchmark" class="hidden">
+      <div class="card" style="margin-bottom:18px;">
+        <div class="section-head">
+          <div>
+            <h2>Cross-Provider Benchmark Builder</h2>
+            <div class="muted">Evaluates every model on the exact same RAG dataset with real HTTP latency, tokens, citations, empty/refusal split &amp; optional neutral judge.</div>
+          </div>
+          <button class="btn btn-ghost" id="addTargetBtn">+ Add Model Slot</button>
+        </div>
+
+        <div id="targetsList"></div>
+
+        <div class="row3" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
+          <div>
+            <label for="bmDataset">Dataset</label>
+            <select id="bmDataset">
+              <option value="dev_smoke" selected>dev_smoke (10 items: 7 ans + 3 unans — fast)</option>
+              <option value="golden_v1">golden_v1 (30 items: 22 ans + 8 unans — full)</option>
+            </select>
+          </div>
+          <div>
+            <label for="bmJudgeEnabled">Judge Scoring (Factual + Groundedness)</label>
+            <select id="bmJudgeEnabled">
+              <option value="self" selected>Use candidate's own provider as judge</option>
+              <option value="custom">Use independent neutral judge (recommended!)</option>
+              <option value="off">Off (fast deterministic citations &amp; refusal only)</option>
+            </select>
+          </div>
+          <div id="bmJudgeConfig" class="hidden">
+            <label for="bmJudgeProvider">Neutral Judge Provider / Model</label>
+            <div class="row2">
+              <select id="bmJudgeProvider"></select>
+              <input id="bmJudgeModel" placeholder="e.g. gemini-2.5-flash" />
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-top:16px;">
+          <button class="btn btn-primary" id="runBmBtn">Run Head-to-Head Benchmark</button>
+          <a class="btn btn-ghost" href="/dashboard" style="text-decoration:none;">Open Full Analytics Dashboard →</a>
+        </div>
+
+        <div id="bmProgress" class="progress-wrap hidden"></div>
+        <div id="bmError" class="err-box hidden" style="margin-top:12px;"></div>
+      </div>
+
+      <div id="bmResults" class="card hidden">
+        <div class="section-head">
+          <h2>Benchmark Comparison Matrix</h2>
+          <span class="muted">Best score per metric highlighted in green</span>
+        </div>
+        <div class="scroll-x" id="bmTableWrap"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: LIVE PLAYGROUND -->
+    <section id="tab-playground" class="hidden">
+      <div class="pg-layout">
+        <div class="card">
+          <label for="pgQuestion">Question</label>
+          <textarea id="pgQuestion">What is the rate limit per minute for Standard and Pro keys?</textarea>
+          <div class="chips">
+            <span class="chip" data-q="What is the rate limit per minute for Standard and Pro keys?">Rate limits</span>
+            <span class="chip" data-q="How is the X-Webhook-Signature header computed?">Webhook HMAC</span>
+            <span class="chip" data-q="How long does a revoked API key remain active during rotation?">Key rotation</span>
+            <span class="chip" data-q="What is the SLA uptime percentage guaranteed for the Quantum plan?">Unanswerable</span>
+          </div>
+
+          <div style="border-top:1px solid var(--border);margin:14px 0 10px;padding-top:10px;">
+            <div style="font-size:12px;font-weight:800;margin-bottom:6px;color:var(--accent);">SLOT A</div>
+            <div class="row2">
+              <div><label>Provider</label><select id="pgProvA"></select></div>
+              <div><label>Prompt</label><select id="pgPromptA"><option value="v2" selected>v2 (strict)</option><option value="v1">v1 (base)</option></select></div>
+            </div>
+            <label style="margin-top:8px;">Model ID</label>
+            <input id="pgModelA" placeholder="auto / default model" />
+          </div>
+
+          <div style="border-top:1px solid var(--border);margin:12px 0 10px;padding-top:10px;">
+            <div style="font-size:12px;font-weight:800;margin-bottom:6px;color:var(--teal);">SLOT B (Side-by-Side Compare)</div>
+            <div class="row2">
+              <div><label>Provider</label><select id="pgProvB"></select></div>
+              <div><label>Prompt</label><select id="pgPromptB"><option value="v1" selected>v1 (base)</option><option value="v2">v2 (strict)</option></select></div>
+            </div>
+            <label style="margin-top:8px;">Model ID</label>
+            <input id="pgModelB" placeholder="auto / default model" />
+          </div>
+
+          <div class="row2" style="margin-top:10px;">
+            <div><label>RAG Method</label><select id="pgRag"><option value="bm25" selected>BM25</option><option value="tfidf">TF-IDF</option></select></div>
+            <div><label>Top-K</label><input id="pgTopK" type="number" min="1" max="8" value="3" /></div>
+          </div>
+
+          <label style="display:flex;align-items:center;gap:8px;margin-top:12px;text-transform:none;font-size:13px;color:var(--text);">
+            <input id="pgJudge" type="checkbox" style="width:auto;" /> Run live groundedness judge (+1 API call)
+          </label>
+
+          <div class="btn-row" style="margin-top:14px;">
+            <button class="btn btn-primary" id="pgRunA" style="flex:1;">Run Slot A</button>
+            <button class="btn btn-ghost" id="pgCompare" style="flex:1;">Compare A vs B</button>
+          </div>
+        </div>
+
+        <div id="pgOut" class="pg-results">
+          <div class="card" style="text-align:center;padding:48px 20px;color:var(--muted);">
+            <h3 style="margin:0 0 6px;color:var(--text);">Multi-Provider Playground Ready</h3>
+            <p style="margin:0;">Pick any two connected providers (e.g., Inferway vs Gemini vs Groq) and press <b>Compare A vs B</b>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const esc = (s) => String(s ?? "")
+      .replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+    const fmt = (v, d = 3) => (v === null || v === undefined ? "n/a" : Number(v).toFixed(d));
+
+    const STORE_KEY = "llm_eval_byok_session_v1";
+    let PROVIDERS = [];
+    let BYOK = JSON.parse(sessionStorage.getItem(STORE_KEY) || "{}");
+    let TARGETS = [];
+    let POLL_TIMER = null;
+
+    function saveStore() {
+      sessionStorage.setItem(STORE_KEY, JSON.stringify(BYOK));
+      updateConnStatus();
+    }
+
+    function getCfg(pid) {
+      const spec = PROVIDERS.find(p => p.id === pid) || {};
+      const entry = BYOK[pid] || {};
+      return {
+        api_key: entry.api_key || "",
+        base_url: entry.base_url || spec.base_url || "",
+        model: entry.model || spec.default_model || "",
+        models: entry.models || [],
+        status: entry.status || null,
+        latency_ms: entry.latency_ms ?? null,
+        error: entry.error || null,
+      };
+    }
+
+    function isConnected(pid) {
+      const spec = PROVIDERS.find(p => p.id === pid);
+      const entry = BYOK[pid] || {};
+      if (!spec) return false;
+      return Boolean(entry.api_key || spec.server_key_configured || !spec.requires_key);
+    }
+
+    function updateConnStatus() {
+      const ready = PROVIDERS.filter(p => p.id !== "custom" && isConnected(p.id)).length;
+      const el = document.getElementById("connStatus");
+      el.innerHTML = `<span class="dot ${ready ? "" : "warn"}"></span> ${ready} provider${ready === 1 ? "" : "s"} ready`;
+    }
+
+    // Crisp inline SVG brand logos (100% offline, zero external URLs)
+    const PROVIDER_LOGOS = {
+      gemini: { color: "#4285F4", bg: "linear-gradient(135deg,#dbeafe,#ede9fe)", svg: `<svg width="18" height="18" viewBox="0 0 24 24"><defs><linearGradient id="gm2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4285F4"/><stop offset="50%" stop-color="#9B72CB"/><stop offset="100%" stop-color="#D96570"/></linearGradient></defs><path fill="url(#gm2)" d="M12 2c.6 5.4 4.6 9.4 10 10-5.4.6-9.4 4.6-10 10-.6-5.4-4.6-9.4-10-10 5.4-.6 9.4-4.6 10-10z"/></svg>` },
+      groq: { color: "#F55036", bg: "linear-gradient(135deg,#ffedd5,#fee2e2)", svg: `<svg width="18" height="18" viewBox="0 0 24 24" fill="#F55036"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>` },
+      inferway: { color: "#6D28D9", bg: "linear-gradient(135deg,#e0e7ff,#f3e8ff)", svg: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6D28D9" stroke-width="2.4" stroke-linecap="round"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 11l7-3.8M8.5 13l7 3.8"/></svg>` },
+      openai: { color: "#0D9488", bg: "linear-gradient(135deg,#ccfbf1,#e0f2fe)", svg: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2.1"><circle cx="12" cy="12" r="7"/><path d="M12 5v14M5 12h14M7 7l10 10M17 7L7 17"/></svg>` },
+      openrouter: { color: "#2563EB", bg: "linear-gradient(135deg,#dbeafe,#cffafe)", svg: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.3" stroke-linecap="round"><path d="M4 12h10M14 7l5 5-5 5M4 6h5M4 18h5"/></svg>` },
+      ollama: { color: "#334155", bg: "#e2e8f0", svg: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2.2"><rect x="4" y="6" width="16" height="12" rx="3"/><path d="M8 10l2 2-2 2M12 14h4"/></svg>` },
+      custom: { color: "#D97706", bg: "#fef3c7", svg: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>` },
+    };
+    const logoHtml = (pid, sz = 34) => {
+      const l = PROVIDER_LOGOS[pid] || PROVIDER_LOGOS.custom;
+      return `<span style="width:${sz}px;height:${sz}px;border-radius:9px;background:${l.bg};border:1px solid ${l.color}33;display:inline-grid;place-items:center;flex-shrink:0;">${l.svg}</span>`;
+    };
+
+    function renderProviders() {
+      const grid = document.getElementById("providerGrid");
+      grid.innerHTML = PROVIDERS.map(p => {
+        const cfg = getCfg(p.id);
+        let badge = `<span class="pill">No key set</span>`;
+        if (cfg.status === "ok") badge = `<span class="pill pill-green">✓ Verified · ${cfg.latency_ms} ms</span>`;
+        else if (cfg.status === "err") badge = `<span class="pill pill-red">✕ Error</span>`;
+        else if (cfg.api_key) badge = `<span class="pill pill-indigo">Session key saved</span>`;
+        else if (p.server_key_configured) badge = `<span class="pill pill-green">Server .env active</span>`;
+        else if (!p.requires_key) badge = `<span class="pill pill-amber">Optional key</span>`;
+
+        const modelOptions = cfg.models.length
+          ? `<datalist id="dl-${p.id}">${cfg.models.map(m => `<option value="${esc(m)}"></option>`).join("")}</datalist>`
+          : "";
+
+        return `
+          <div class="card p-card" data-pid="${p.id}" style="border-top:3px solid ${(PROVIDER_LOGOS[p.id] || PROVIDER_LOGOS.custom).color};">
+            <div class="p-top">
+              <div style="display:flex;align-items:center;gap:10px;">
+                ${logoHtml(p.id)}
+                <div>
+                  <h3 class="p-title">${esc(p.label)}</h3>
+                  <div class="muted">${esc(p.notes)}</div>
+                </div>
+              </div>
+              ${badge}
+            </div>
+            ${p.id === "custom" || p.id === "ollama" ? `
+              <div>
+                <label>Base URL</label>
+                <input class="p-url" data-pid="${p.id}" value="${esc(cfg.base_url)}" placeholder="https://your-endpoint/v1" />
+              </div>` : `<div class="muted"><code>${esc(p.base_url)}</code></div>`}
+            <div>
+              <label>API Key ${p.env_key ? `(or server <code>${esc(p.env_key)}</code>)` : ""}</label>
+              <input type="password" class="p-key" data-pid="${p.id}" value="${esc(cfg.api_key)}" placeholder="${esc(p.placeholder_key)}" autocomplete="off" />
+            </div>
+            <div>
+              <label>Default Model ID ${cfg.models.length ? `(${cfg.models.length} loaded)` : ""}</label>
+              <input class="p-model" data-pid="${p.id}" list="dl-${p.id}" value="${esc(cfg.model)}" placeholder="${esc(p.default_model || "model-id")}" />
+              ${modelOptions}
+            </div>
+            ${cfg.error ? `<div class="err-box" style="padding:7px 10px;font-size:12px;">${esc(cfg.error)}</div>` : ""}
+            <div class="btn-row">
+              <button class="btn btn-primary p-verify" data-pid="${p.id}" style="flex:1;">Verify &amp; Load Models</button>
+              <button class="btn btn-ghost p-clear" data-pid="${p.id}">Clear</button>
+            </div>
+          </div>`;
+      }).join("");
+
+      grid.querySelectorAll(".p-key").forEach(inp => inp.oninput = (e) => {
+        const pid = e.target.dataset.pid;
+        BYOK[pid] = { ...(BYOK[pid] || {}), api_key: e.target.value.trim(), status: null, error: null };
+        saveStore();
+      });
+      grid.querySelectorAll(".p-url").forEach(inp => inp.oninput = (e) => {
+        const pid = e.target.dataset.pid;
+        BYOK[pid] = { ...(BYOK[pid] || {}), base_url: e.target.value.trim() };
+        saveStore();
+      });
+      grid.querySelectorAll(".p-model").forEach(inp => inp.oninput = (e) => {
+        const pid = e.target.dataset.pid;
+        BYOK[pid] = { ...(BYOK[pid] || {}), model: e.target.value.trim() };
+        saveStore();
+        syncDropdownModels();
+      });
+      grid.querySelectorAll(".p-clear").forEach(btn => btn.onclick = (e) => {
+        delete BYOK[e.target.dataset.pid];
+        saveStore();
+        renderProviders();
+        renderTargets();
+      });
+      grid.querySelectorAll(".p-verify").forEach(btn => btn.onclick = async (e) => {
+        const pid = e.target.dataset.pid;
+        const cfg = getCfg(pid);
+        e.target.disabled = true;
+        e.target.textContent = "Checking…";
+        try {
+          const res = await fetch("/providers/models", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              provider: pid,
+              api_key: cfg.api_key || null,
+              base_url: pid === "custom" || pid === "ollama" ? (cfg.base_url || null) : null,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+          BYOK[pid] = {
+            ...(BYOK[pid] || {}),
+            status: "ok",
+            latency_ms: data.latency_ms,
+            models: data.models || [],
+            model: cfg.model || (data.models && data.models[0]) || "",
+            error: null,
+          };
+        } catch (err) {
+          BYOK[pid] = { ...(BYOK[pid] || {}), status: "err", error: err.message };
+        }
+        saveStore();
+        renderProviders();
+        renderTargets();
+        syncDropdownModels();
+      });
+    }
+
+    function providerOptionsHtml(selected) {
+      return PROVIDERS.map(p => `<option value="${p.id}" ${p.id === selected ? "selected" : ""}>${esc(p.label)}${isConnected(p.id) ? " ✓" : ""}</option>`).join("");
+    }
+
+    function renderTargets() {
+      const wrap = document.getElementById("targetsList");
+      if (!TARGETS.length) {
+        const firstReady = (PROVIDERS.find(p => isConnected(p.id)) || PROVIDERS[0] || { id: "inferway" }).id;
+        TARGETS = [
+          { provider: firstReady, model: getCfg(firstReady).model, prompt_version: "v2", rag_method: "bm25", top_k: 3 },
+        ];
+      }
+      wrap.innerHTML = TARGETS.map((t, i) => `
+        <div class="target-row">
+          <div>
+            <label>Provider</label>
+            <select class="t-prov" data-i="${i}">${providerOptionsHtml(t.provider)}</select>
+          </div>
+          <div>
+            <label>Model ID</label>
+            <input class="t-model" data-i="${i}" value="${esc(t.model)}" placeholder="model-id" />
+          </div>
+          <div>
+            <label>Prompt</label>
+            <select class="t-prompt" data-i="${i}">
+              <option value="v2" ${t.prompt_version === "v2" ? "selected" : ""}>v2 (strict)</option>
+              <option value="v1" ${t.prompt_version === "v1" ? "selected" : ""}>v1 (base)</option>
+            </select>
+          </div>
+          <div>
+            <label>RAG</label>
+            <select class="t-rag" data-i="${i}">
+              <option value="bm25" ${t.rag_method === "bm25" ? "selected" : ""}>BM25</option>
+              <option value="tfidf" ${t.rag_method === "tfidf" ? "selected" : ""}>TF-IDF</option>
+            </select>
+          </div>
+          <div>
+            <label>Top-K</label>
+            <input class="t-k" data-i="${i}" type="number" min="1" max="8" value="${t.top_k}" />
+          </div>
+          <div>
+            <button class="btn btn-danger t-del" data-i="${i}" ${TARGETS.length <= 1 ? "disabled" : ""}>✕</button>
+          </div>
+        </div>`).join("");
+
+      wrap.querySelectorAll(".t-prov").forEach(el => el.onchange = (e) => {
+        const i = Number(e.target.dataset.i);
+        TARGETS[i].provider = e.target.value;
+        TARGETS[i].model = getCfg(e.target.value).model;
+        renderTargets();
+      });
+      wrap.querySelectorAll(".t-model").forEach(el => el.oninput = (e) => { TARGETS[Number(e.target.dataset.i)].model = e.target.value.trim(); });
+      wrap.querySelectorAll(".t-prompt").forEach(el => el.onchange = (e) => { TARGETS[Number(e.target.dataset.i)].prompt_version = e.target.value; });
+      wrap.querySelectorAll(".t-rag").forEach(el => el.onchange = (e) => { TARGETS[Number(e.target.dataset.i)].rag_method = e.target.value; });
+      wrap.querySelectorAll(".t-k").forEach(el => el.oninput = (e) => { TARGETS[Number(e.target.dataset.i)].top_k = Number(e.target.value) || 3; });
+      wrap.querySelectorAll(".t-del").forEach(el => el.onclick = (e) => {
+        TARGETS.splice(Number(e.target.dataset.i), 1);
+        renderTargets();
+      });
+
+      const jp = document.getElementById("bmJudgeProvider");
+      const curJp = jp.value || "gemini";
+      jp.innerHTML = providerOptionsHtml(curJp);
+      if (!document.getElementById("bmJudgeModel").value) {
+        document.getElementById("bmJudgeModel").value = getCfg(curJp).model;
+      }
+    }
+
+    function syncDropdownModels() {
+      const a = document.getElementById("pgProvA").value;
+      const b = document.getElementById("pgProvB").value;
+      if (a) document.getElementById("pgModelA").value = getCfg(a).model;
+      if (b) document.getElementById("pgModelB").value = getCfg(b).model;
+    }
+
+    function renderComparisonMatrix(runs) {
+      const cols = [
+        ["Factual", r => r.scores.factual_correctness_mean, true, 3],
+        ["Grounded", r => r.scores.groundedness_mean, true, 3],
+        ["Cit. Prec.", r => r.scores.citation_precision, true, 3],
+        ["Refusal Rec.", r => r.scores.refusal_recall, true, 3],
+        ["False Ref.", r => r.scores.false_refusal_rate, false, 3],
+        ["Empty Rate", r => r.scores.empty_response_rate, false, 3],
+        ["p95 ms", r => r.scores.p95_latency_ms, false, 1],
+        ["Avg Tokens", r => r.scores.avg_total_tokens, false, 1],
+      ];
+      const best = cols.map(([, fn, hi]) => {
+        const vals = runs.map(fn).filter(v => v !== null && v !== undefined);
+        if (!vals.length) return null;
+        return hi ? Math.max(...vals) : Math.min(...vals);
+      });
+      document.getElementById("bmTableWrap").innerHTML = `
+        <table>
+          <thead><tr><th>Model / Config</th><th>Judge</th>${cols.map(([lbl]) => `<th>${lbl}</th>`).join("")}</tr></thead>
+          <tbody>
+            ${runs.map(r => {
+              const rp = String(r.model || "").split(":")[0] || "custom";
+              return `<tr>
+              <td><div style="display:flex;align-items:center;gap:9px;">${logoHtml(rp, 28)}<div><strong>${esc(r.config_name)}</strong><div class="muted"><code>${esc(r.model)}</code></div></div></div></td>
+              <td><code>${esc(r.scores.judge_backend)}</code></td>
+              ${cols.map(([, fn, , d], ci) => {
+                const v = fn(r);
+                const isWin = runs.length > 1 && v !== null && v !== undefined && best[ci] !== null && Math.abs(v - best[ci]) < 1e-6;
+                return `<td>${isWin ? `<span class="winner">${fmt(v, d)}</span>` : fmt(v, d)}</td>`;
+              }).join("")}
+            </tr>`;
+            }).join("")}
+          </tbody>
+        </table>`;
+      document.getElementById("bmResults").classList.remove("hidden");
+    }
+
+    async function pollJob(jobId) {
+      const prog = document.getElementById("bmProgress");
+      const errBox = document.getElementById("bmError");
+      try {
+        const res = await fetch(`/jobs/${jobId}`);
+        const job = await res.json();
+        const pct = job.progress_total ? Math.round((job.progress_done / job.progress_total) * 100) : 0;
+        prog.innerHTML = `
+          <div style="display:flex;justify-content:space-between;font-size:13px;">
+            <strong>${esc(job.status.toUpperCase())} — ${esc(job.progress_message || "")}</strong>
+            <span>${job.progress_done}/${job.progress_total} (${pct}%)</span>
+          </div>
+          <div class="bar-bg"><div class="bar-fg" style="width:${pct}%"></div></div>`;
+        if (job.error) {
+          errBox.textContent = `Provider error(s): ${job.error}`;
+          errBox.classList.remove("hidden");
+        }
+        if (job.status === "completed") {
+          clearInterval(POLL_TIMER);
+          document.getElementById("runBmBtn").disabled = false;
+          const allRuns = await (await fetch("/runs")).json();
+          const ids = new Set(job.run_ids || []);
+          const matched = allRuns.filter(r => ids.has(r.run_id));
+          renderComparisonMatrix(matched.length ? matched : allRuns.slice(0, TARGETS.length));
+        } else if (job.status === "failed") {
+          clearInterval(POLL_TIMER);
+          document.getElementById("runBmBtn").disabled = false;
+          errBox.textContent = `Benchmark failed: ${job.error || "unknown error"}`;
+          errBox.classList.remove("hidden");
+        }
+      } catch (err) {
+        clearInterval(POLL_TIMER);
+        document.getElementById("runBmBtn").disabled = false;
+        errBox.textContent = `Polling error: ${err.message}`;
+        errBox.classList.remove("hidden");
+      }
+    }
+
+    document.getElementById("runBmBtn").onclick = async () => {
+      const errBox = document.getElementById("bmError");
+      errBox.classList.add("hidden");
+      const judgeMode = document.getElementById("bmJudgeEnabled").value;
+      const targets = TARGETS.map(t => {
+        const cfg = getCfg(t.provider);
+        return {
+          label: `${t.provider}_${t.model.split("/").pop()}_${t.prompt_version}`.slice(0, 48),
+          provider: t.provider,
+          model: t.model || cfg.model,
+          api_key: cfg.api_key || null,
+          base_url: t.provider === "custom" || t.provider === "ollama" ? (cfg.base_url || null) : null,
+          prompt_version: t.prompt_version,
+          rag_method: t.rag_method,
+          top_k: t.top_k,
+        };
+      });
+      let judge = null;
+      if (judgeMode === "custom") {
+        const jp = document.getElementById("bmJudgeProvider").value;
+        const jc = getCfg(jp);
+        judge = {
+          provider: jp,
+          model: document.getElementById("bmJudgeModel").value.trim() || jc.model,
+          api_key: jc.api_key || null,
+          base_url: jp === "custom" || jp === "ollama" ? (jc.base_url || null) : null,
+        };
+      }
+      const btn = document.getElementById("runBmBtn");
+      btn.disabled = true;
+      document.getElementById("bmProgress").classList.remove("hidden");
+      try {
+        const res = await fetch("/benchmark", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            targets,
+            dataset: document.getElementById("bmDataset").value,
+            run_judge: judgeMode !== "off",
+            judge,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+        clearInterval(POLL_TIMER);
+        pollJob(data.job_id);
+        POLL_TIMER = setInterval(() => pollJob(data.job_id), 1500);
+      } catch (err) {
+        btn.disabled = false;
+        errBox.textContent = err.message;
+        errBox.classList.remove("hidden");
+      }
+    };
+
+    document.getElementById("addTargetBtn").onclick = () => {
+      if (TARGETS.length >= 6) return;
+      const next = PROVIDERS[TARGETS.length % Math.min(3, PROVIDERS.length)].id;
+      TARGETS.push({ provider: next, model: getCfg(next).model, prompt_version: "v2", rag_method: "bm25", top_k: 3 });
+      renderTargets();
+    };
+    document.getElementById("bmJudgeEnabled").onchange = (e) => {
+      document.getElementById("bmJudgeConfig").classList.toggle("hidden", e.target.value !== "custom");
+    };
+    document.getElementById("bmJudgeProvider").onchange = (e) => {
+      document.getElementById("bmJudgeModel").value = getCfg(e.target.value).model;
+    };
+    document.getElementById("clearAllKeysBtn").onclick = () => {
+      BYOK = {};
+      saveStore();
+      renderProviders();
+      renderTargets();
+    };
+
+    // Playground helpers
+    function highlightCitations(text, validIds, badIds) {
+      const validSet = new Set((validIds || []).map(x => x.toLowerCase()));
+      const badSet = new Set((badIds || []).map(x => x.toLowerCase()));
+      return esc(text).replace(/\[([a-z0-9_]+#[a-z0-9_-]+)\]/gi, (m, id) => {
+        const lower = id.toLowerCase();
+        if (badSet.has(lower)) return `<span class="cit-bad">${m}</span>`;
+        if (validSet.has(lower)) return `<span class="cit-valid">${m}</span>`;
+        return m;
+      });
+    }
+
+    function renderInferCard(d, slot) {
+      const pill = d.status === "answered" ? "pill-green" : (d.status === "refused" ? "pill-amber" : "pill-red");
+      const ans = d.answer
+        ? highlightCitations(d.answer, d.valid_ids, d.hallucinated_ids)
+        : `<em style="color:#991b1b;">Empty output (finish_reason=${esc(d.finish_reason || "unknown")}).</em>`;
+      return `
+        <div class="card">
+          <div class="section-head" style="margin-bottom:6px;">
+            <div><strong>${esc(slot)} · ${esc(d.provider)}</strong> <span class="muted"><code>${esc(d.model)}</code> · prompt_${esc(d.prompt_version)}</span></div>
+            <span class="pill ${pill}">${esc(d.status.toUpperCase())}</span>
+          </div>
+          <div class="ans-box">${ans}</div>
+          <div class="btn-row">
+            <span class="pill">Ret: <b>${d.retrieval_latency_ms} ms</b></span>
+            <span class="pill">Gen: <b>${d.generation_latency_ms} ms</b></span>
+            <span class="pill">Tokens: <b>${d.prompt_tokens}/${d.completion_tokens}</b></span>
+            <span class="pill">Citations: <b>${d.valid_ids.length}/${d.cited_ids.length}</b></span>
+            ${d.groundedness !== null && d.groundedness !== undefined ? `<span class="pill pill-indigo">Grounded: <b>${Number(d.groundedness).toFixed(2)}</b></span>` : ""}
+          </div>
+          <details>
+            <summary>Retrieved Context (${d.retrieved_chunks.length})</summary>
+            ${d.retrieved_chunks.map(c => `<div class="chunk"><b>[${esc(c.chunk_id)}]</b> score=${esc(c.score)}<div>${esc(c.text)}</div></div>`).join("")}
+          </details>
+        </div>`;
+    }
+
+    async function runSlot(slot) {
+      const pid = document.getElementById(slot === "A" ? "pgProvA" : "pgProvB").value;
+      const cfg = getCfg(pid);
+      const body = {
+        question: document.getElementById("pgQuestion").value.trim(),
+        provider: pid,
+        api_key: cfg.api_key || null,
+        base_url: pid === "custom" || pid === "ollama" ? (cfg.base_url || null) : null,
+        model: document.getElementById(slot === "A" ? "pgModelA" : "pgModelB").value.trim() || cfg.model,
+        prompt_version: document.getElementById(slot === "A" ? "pgPromptA" : "pgPromptB").value,
+        rag_method: document.getElementById("pgRag").value,
+        top_k: Number(document.getElementById("pgTopK").value) || 3,
+        run_judge: document.getElementById("pgJudge").checked,
+      };
+      const res = await fetch("/infer", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const data = await res.json();
+      if (!res.ok) throw new Error(`${slot}: ${data.detail || "HTTP " + res.status}`);
+      return data;
+    }
+
+    async function execPlayground(compare) {
+      const out = document.getElementById("pgOut");
+      out.className = compare ? "pg-results compare" : "pg-results";
+      out.innerHTML = `<div class="card" style="text-align:center;padding:36px;color:var(--muted);">Calling provider API…</div>`;
+      try {
+        if (compare) {
+          const [a, b] = await Promise.all([runSlot("A"), runSlot("B")]);
+          out.innerHTML = renderInferCard(a, "Slot A") + renderInferCard(b, "Slot B");
+        } else {
+          out.innerHTML = renderInferCard(await runSlot("A"), "Slot A");
+        }
+      } catch (err) {
+        out.innerHTML = `<div class="err-box"><strong>Error:</strong> ${esc(err.message)}</div>`;
+      }
+    }
+
+    document.getElementById("pgRunA").onclick = () => execPlayground(false);
+    document.getElementById("pgCompare").onclick = () => execPlayground(true);
+    document.getElementById("pgProvA").onchange = (e) => { document.getElementById("pgModelA").value = getCfg(e.target.value).model; };
+    document.getElementById("pgProvB").onchange = (e) => { document.getElementById("pgModelB").value = getCfg(e.target.value).model; };
+    document.querySelectorAll(".chip").forEach(c => c.onclick = () => { document.getElementById("pgQuestion").value = c.dataset.q; });
+
+    // Tab switching
+    document.querySelectorAll("button.tab[data-tab]").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("button.tab[data-tab]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        ["providers", "benchmark", "playground"].forEach(id => {
+          document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== btn.dataset.tab);
+        });
+      };
+    });
+
+    async function init() {
+      PROVIDERS = await (await fetch("/providers")).json();
+      updateConnStatus();
+      renderProviders();
+      renderTargets();
+      document.getElementById("pgProvA").innerHTML = providerOptionsHtml("inferway");
+      document.getElementById("pgProvB").innerHTML = providerOptionsHtml("inferway");
+      syncDropdownModels();
+    }
+    init();
+  </script>
+</body>
+</html>

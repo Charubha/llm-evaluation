@@ -1,5 +1,3017 @@
 [
   {
+    "run_id": "20261227_053224_groq_gpt-oss-20b_v2",
+    "timestamp": "2026-12-27T05:32:24.200896+00:00",
+    "config_name": "groq_gpt-oss-20b_v2",
+    "dataset_sha256": "4a1b9cb1737742cb575c9668cec95c99b7b577cb5d29a18454b5d6369437eb8e",
+    "model": "groq:openai/gpt-oss-20b",
+    "task_name": "byok_v2_bm25_k3",
+    "rag_method": "bm25",
+    "git_sha": "7251b8a",
+    "scores": {
+      "factual_correctness_mean": 0.7571,
+      "groundedness_mean": 1.0,
+      "citation_validity_rate": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "hallucinated_citation_rate": 0.0,
+      "refusal_recall": 1.0,
+      "false_refusal_rate": 0.0,
+      "empty_response_rate": 0.0,
+      "empty_response_count": 0,
+      "exact_match": null,
+      "avg_retrieval_latency_ms": 0.15,
+      "p95_retrieval_latency_ms": 0.24,
+      "avg_latency_ms": 475.16,
+      "p95_latency_ms": 543.49,
+      "avg_total_tokens": 972.3,
+      "total_prompt_tokens": 5591,
+      "total_completion_tokens": 4132,
+      "judge_prompt_tokens": 2474,
+      "judge_completion_tokens": 2949,
+      "candidate_tokens_recorded": true,
+      "judge_error_count": 0,
+      "judge_error_rate": 0.0,
+      "judge_backend": "groq:openai_json_judge",
+      "num_samples": 10
+    },
+    "per_sample": [
+      {
+        "id": "q-001",
+        "question": "What HTTP status code is returned when the Authorization header is missing?",
+        "answerable": true,
+        "reference_answer": "Missing or malformed Authorization headers return HTTP 401 Unauthorized.",
+        "context": "[authentication#api-keys]\nAll API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.\n\n[webhooks#delivery]\nWebhook events are sent via HTTP `POST` with `Content-Type: application/json`. Your endpoint must respond with a `2xx` status code within `5` seconds.\n\n[idempotency#concurrency]\nIf an identical idempotent request arrives while the first request is still processing, the API returns HTTP `409 Conflict` with error code `request_in_progress`.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "authentication#api-keys",
+            "text": "All API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.",
+            "score": "9.752431"
+          },
+          {
+            "chunk_id": "webhooks#delivery",
+            "text": "Webhook events are sent via HTTP `POST` with `Content-Type: application/json`. Your endpoint must respond with a `2xx` status code within `5` seconds.",
+            "score": "6.138367"
+          },
+          {
+            "chunk_id": "idempotency#concurrency",
+            "text": "If an identical idempotent request arrives while the first request is still processing, the API returns HTTP `409 Conflict` with error code `request_in_progress`.",
+            "score": "3.479683"
+          }
+        ],
+        "answer": "HTTP\u202f401\u202fUnauthorized\u00a0[authentication#api-keys]",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 0.19,
+        "latency_ms": 543.49,
+        "prompt_tokens": 318,
+        "completion_tokens": 94,
+        "cited_ids": [
+          "authentication#api-keys"
+        ],
+        "valid_ids": [
+          "authentication#api-keys"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": 1.0,
+        "groundedness": 1.0
+      },
+      {
+        "id": "q-002",
+        "question": "How long does a revoked API key remain active during rotation?",
+        "answerable": true,
+        "reference_answer": "Deprecated keys expire automatically 24 hours after revocation and cannot be reactivated.",
+        "context": "[authentication#rotation]\nYou can hold up to two active keys per environment during rotation. Deprecated keys expire automatically 24 hours after revocation and cannot be reactivated.\n\n[authentication#api-keys]\nAll API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.\n\n[audit_logs#events]\nAudit logs record API key creation, revocation, role updates, dataset deletions, and webhook secret rotations. Each entry captures `actor_id`, `action`, `resource_id`, `ip_address`, and `timestamp`.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "authentication#rotation",
+            "text": "You can hold up to two active keys per environment during rotation. Deprecated keys expire automatically 24 hours after revocation and cannot be reactivated.",
+            "score": "9.958208"
+          },
+          {
+            "chunk_id": "authentication#api-keys",
+            "text": "All API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.",
+            "score": "3.96202"
+          },
+          {
+            "chunk_id": "audit_logs#events",
+            "text": "Audit logs record API key creation, revocation, role updates, dataset deletions, and webhook secret rotations. Each entry captures `actor_id`, `action`, `resource_id`, `ip_address`, and `timestamp`.",
+            "score": "3.295253"
+          }
+        ],
+        "answer": "A revoked API key remains active for 24\u202fhours during rotation before it expires automatically. [authentication#rotation]",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 0.1,
+        "latency_ms": 455.95,
+        "prompt_tokens": 321,
+        "completion_tokens": 127,
+        "cited_ids": [
+          "authentication#rotation"
+        ],
+        "valid_ids": [
+          "authentication#rotation"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": 1.0,
+        "groundedness": 1.0
+      },
+      {
+        "id": "q-003",
+        "question": "Which API key scope is required to delete resources?",
+        "answerable": true,
+        "reference_answer": "Deleting resources requires the admin scope; otherwise HTTP 403 Forbidden is returned.",
+        "context": "[authentication#scopes]\nKeys are scoped to `read`, `write`, or `admin`. Deleting resources requires the `admin` scope; insufficient permissions return HTTP `403 Forbidden`.\n\n[audit_logs#access]\nOnly keys with the `admin` scope can query `GET /v1/audit-logs`. Results are read-only and cannot be modified or deleted via the API.\n\n[authentication#api-keys]\nAll API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "authentication#scopes",
+            "text": "Keys are scoped to `read`, `write`, or `admin`. Deleting resources requires the `admin` scope; insufficient permissions return HTTP `403 Forbidden`.",
+            "score": "6.100371"
+          },
+          {
+            "chunk_id": "audit_logs#access",
+            "text": "Only keys with the `admin` scope can query `GET /v1/audit-logs`. Results are read-only and cannot be modified or deleted via the API.",
+            "score": "4.815018"
+          },
+          {
+            "chunk_id": "authentication#api-keys",
+            "text": "All API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.",
+            "score": "3.96202"
+          }
+        ],
+        "answer": "The `admin` scope is required to delete resources. [authentication#scopes]",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 0.21,
+        "latency_ms": 469.03,
+        "prompt_tokens": 313,
+        "completion_tokens": 116,
+        "cited_ids": [
+          "authentication#scopes"
+        ],
+        "valid_ids": [
+          "authentication#scopes"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": 0.5,
+        "groundedness": 1.0
+      },
+      {
+        "id": "q-004",
+        "question": "What is the rate limit per minute for Standard and Pro keys?",
+        "answerable": true,
+        "reference_answer": "Standard keys allow 120 requests per minute and Pro keys allow 600 requests per minute per organization.",
+        "context": "[rate_limits#tiers]\nStandard keys allow `120` requests per minute per organization. Pro keys allow `600` requests per minute, and Enterprise quotas are configured per contract.\n\n[quotas#projects]\nEach organization can create up to `20` projects on the Standard plan and `200` projects on the Pro plan. Exceeding the project limit returns HTTP `403 Forbidden`.\n\n[authentication#rotation]\nYou can hold up to two active keys per environment during rotation. Deprecated keys expire automatically 24 hours after revocation and cannot be reactivated.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "rate_limits#tiers",
+            "text": "Standard keys allow `120` requests per minute per organization. Pro keys allow `600` requests per minute, and Enterprise quotas are configured per contract.",
+            "score": "15.458292"
+          },
+          {
+            "chunk_id": "quotas#projects",
+            "text": "Each organization can create up to `20` projects on the Standard plan and `200` projects on the Pro plan. Exceeding the project limit returns HTTP `403 Forbidden`.",
+            "score": "7.23076"
+          },
+          {
+            "chunk_id": "authentication#rotation",
+            "text": "You can hold up to two active keys per environment during rotation. Deprecated keys expire automatically 24 hours after revocation and cannot be reactivated.",
+            "score": "4.836367"
+          }
+        ],
+        "answer": "Standard keys allow 120 requests per minute per organization [rate_limits#tiers]. Pro keys allow 600 requests per minute [rate_limits#tiers].",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 0.1,
+        "latency_ms": 513.53,
+        "prompt_tokens": 302,
+        "completion_tokens": 162,
+        "cited_ids": [
+          "rate_limits#tiers"
+        ],
+        "valid_ids": [
+          "rate_limits#tiers"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": 0.8,
+        "groundedness": 1.0
+      },
+      {
+        "id": "q-005",
+        "question": "Which header tells a client how long to wait after hitting a 429 error?",
+        "answerable": true,
+        "reference_answer": "The Retry-After header specifies how many seconds to wait before retrying.",
+        "context": "[rate_limits#handling-429]\nWhen a client exceeds its quota, the API returns HTTP `429 Too Many Requests` with a `Retry-After` header specifying how many seconds to wait before retrying.\n\n[error_codes#format]\nErrors return JSON with `error.code`, `error.message`, `error.request_id`, and optional `error.details`. Always include `request_id` when contacting support.\n\n[sdk_retries#non-retryable]\nClient errors such as `400`, `401`, `403`, and `404` are never retried automatically by the SDK.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "rate_limits#handling-429",
+            "text": "When a client exceeds its quota, the API returns HTTP `429 Too Many Requests` with a `Retry-After` header specifying how many seconds to wait before retrying.",
+            "score": "10.263516"
+          },
+          {
+            "chunk_id": "error_codes#format",
+            "text": "Errors return JSON with `error.code`, `error.message`, `error.request_id`, and optional `error.details`. Always include `request_id` when contacting support.",
+            "score": "4.306457"
+          },
+          {
+            "chunk_id": "sdk_retries#non-retryable",
+            "text": "Client errors such as `400`, `401`, `403`, and `404` are never retried automatically by the SDK.",
+            "score": "2.770104"
+          }
+        ],
+        "answer": "The `Retry-After` header tells a client how many seconds to wait before retrying after a 429 error. [rate_limits#handling-429]",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 0.17,
+        "latency_ms": 509.62,
+        "prompt_tokens": 311,
+        "completion_tokens": 158,
+        "cited_ids": [
+          "rate_limits#handling-429"
+        ],
+        "valid_ids": [
+          "rate_limits#handling-429"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": 1.0,
+        "groundedness": 1.0
+      },
+      {
+        "id": "q-006",
+        "question": "What are the default and maximum values for the pagination limit parameter?",
+        "answerable": true,
+        "reference_answer": "The default limit is 25 and the maximum limit is 100.",
+        "context": "[pagination#cursor]\nList endpoints use cursor-based pagination. Pass `limit` (default `25`, maximum `100`) and `cursor` (opaque string from `next_cursor`) as query parameters.\n\n[pagination#ordering]\nResults are ordered by `created_at` descending by default. Cursor tokens expire after 1 hour and should not be persisted long term.\n\n[pagination#response-shape]\nPaginated responses return `{ \"data\": [...], \"next_cursor\": \"...\", \"has_more\": true }`. When `has_more` is `false`, `next_cursor` is `null`.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "pagination#cursor",
+            "text": "List endpoints use cursor-based pagination. Pass `limit` (default `25`, maximum `100`) and `cursor` (opaque string from `next_cursor`) as query parameters.",
+            "score": "10.961379"
+          },
+          {
+            "chunk_id": "pagination#ordering",
+            "text": "Results are ordered by `created_at` descending by default. Cursor tokens expire after 1 hour and should not be persisted long term.",
+            "score": "4.848958"
+          },
+          {
+            "chunk_id": "pagination#response-shape",
+            "text": "Paginated responses return `{ \"data\": [...], \"next_cursor\": \"...\", \"has_more\": true }`. When `has_more` is `false`, `next_cursor` is `null`.",
+            "score": "2.770104"
+          }
+        ],
+        "answer": "The default pagination limit is **25** and the maximum allowed limit is **100** [pagination#cursor].",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 0.09,
+        "latency_ms": 470.07,
+        "prompt_tokens": 310,
+        "completion_tokens": 117,
+        "cited_ids": [
+          "pagination#cursor"
+        ],
+        "valid_ids": [
+          "pagination#cursor"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": 1.0,
+        "groundedness": 1.0
+      },
+      {
+        "id": "q-007",
+        "question": "How long do pagination cursor tokens remain valid?",
+        "answerable": true,
+        "reference_answer": "Cursor tokens expire after 1 hour.",
+        "context": "[pagination#ordering]\nResults are ordered by `created_at` descending by default. Cursor tokens expire after 1 hour and should not be persisted long term.\n\n[pagination#cursor]\nList endpoints use cursor-based pagination. Pass `limit` (default `25`, maximum `100`) and `cursor` (opaque string from `next_cursor`) as query parameters.\n\n[pagination#response-shape]\nPaginated responses return `{ \"data\": [...], \"next_cursor\": \"...\", \"has_more\": true }`. When `has_more` is `false`, `next_cursor` is `null`.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "pagination#ordering",
+            "text": "Results are ordered by `created_at` descending by default. Cursor tokens expire after 1 hour and should not be persisted long term.",
+            "score": "8.968393"
+          },
+          {
+            "chunk_id": "pagination#cursor",
+            "text": "List endpoints use cursor-based pagination. Pass `limit` (default `25`, maximum `100`) and `cursor` (opaque string from `next_cursor`) as query parameters.",
+            "score": "7.268395"
+          },
+          {
+            "chunk_id": "pagination#response-shape",
+            "text": "Paginated responses return `{ \"data\": [...], \"next_cursor\": \"...\", \"has_more\": true }`. When `has_more` is `false`, `next_cursor` is `null`.",
+            "score": "2.770104"
+          }
+        ],
+        "answer": "Pagination cursor tokens expire after 1 hour and should not be persisted long term. [pagination#ordering]",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 0.11,
+        "latency_ms": 506.7,
+        "prompt_tokens": 306,
+        "completion_tokens": 117,
+        "cited_ids": [
+          "pagination#ordering"
+        ],
+        "valid_ids": [
+          "pagination#ordering"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": 0.0,
+        "groundedness": 1.0
+      },
+      {
+        "id": "q-023",
+        "question": "Does the API support OAuth2 Device Authorization Grant for CLI login?",
+        "answerable": false,
+        "reference_answer": "",
+        "context": "[authentication#api-keys]\nAll API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.\n\n[error_codes#format]\nErrors return JSON with `error.code`, `error.message`, `error.request_id`, and optional `error.details`. Always include `request_id` when contacting support.\n\n[filtering#query-params]\nCollection endpoints support exact-match filters via query parameters such as `status=active` and date bounds via `created_after` and `created_before` in ISO 8601 UTC format.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "authentication#api-keys",
+            "text": "All API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.",
+            "score": "6.466028"
+          },
+          {
+            "chunk_id": "error_codes#format",
+            "text": "Errors return JSON with `error.code`, `error.message`, `error.request_id`, and optional `error.details`. Always include `request_id` when contacting support.",
+            "score": "2.720902"
+          },
+          {
+            "chunk_id": "filtering#query-params",
+            "text": "Collection endpoints support exact-match filters via query parameters such as `status=active` and date bounds via `created_after` and `created_before` in ISO 8601 UTC format.",
+            "score": "2.54241"
+          }
+        ],
+        "answer": "I cannot answer this based on the provided documentation.",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "refused",
+        "is_empty": false,
+        "did_refuse": true,
+        "retrieval_latency_ms": 0.24,
+        "latency_ms": 426.26,
+        "prompt_tokens": 322,
+        "completion_tokens": 88,
+        "cited_ids": [],
+        "valid_ids": [],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": null,
+        "citation_recall": null,
+        "has_hallucinated_citation": false,
+        "factual_correctness": null,
+        "groundedness": null
+      },
+      {
+        "id": "q-024",
+        "question": "What is the monthly price per seat for the Enterprise plan?",
+        "answerable": false,
+        "reference_answer": "",
+        "context": "[rate_limits#tiers]\nStandard keys allow `120` requests per minute per organization. Pro keys allow `600` requests per minute, and Enterprise quotas are configured per contract.\n\n[quotas#projects]\nEach organization can create up to `20` projects on the Standard plan and `200` projects on the Pro plan. Exceeding the project limit returns HTTP `403 Forbidden`.\n\n[audit_logs#retention]\nAudit logs are retained for `90` days on Standard plans and `365` days on Enterprise plans.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "rate_limits#tiers",
+            "text": "Standard keys allow `120` requests per minute per organization. Pro keys allow `600` requests per minute, and Enterprise quotas are configured per contract.",
+            "score": "6.619597"
+          },
+          {
+            "chunk_id": "quotas#projects",
+            "text": "Each organization can create up to `20` projects on the Standard plan and `200` projects on the Pro plan. Exceeding the project limit returns HTTP `403 Forbidden`.",
+            "score": "4.462258"
+          },
+          {
+            "chunk_id": "audit_logs#retention",
+            "text": "Audit logs are retained for `90` days on Standard plans and `365` days on Enterprise plans.",
+            "score": "3.165355"
+          }
+        ],
+        "answer": "I cannot answer this based on the provided documentation.",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "refused",
+        "is_empty": false,
+        "did_refuse": true,
+        "retrieval_latency_ms": 0.15,
+        "latency_ms": 429.5,
+        "prompt_tokens": 295,
+        "completion_tokens": 98,
+        "cited_ids": [],
+        "valid_ids": [],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": null,
+        "citation_recall": null,
+        "has_hallucinated_citation": false,
+        "factual_correctness": null,
+        "groundedness": null
+      },
+      {
+        "id": "q-025",
+        "question": "Which GraphQL subscription endpoint streams real-time job progress?",
+        "answerable": false,
+        "reference_answer": "",
+        "context": "[webhooks#delivery]\nWebhook events are sent via HTTP `POST` with `Content-Type: application/json`. Your endpoint must respond with a `2xx` status code within `5` seconds.\n\n[audit_logs#access]\nOnly keys with the `admin` scope can query `GET /v1/audit-logs`. Results are read-only and cannot be modified or deleted via the API.\n\n[audit_logs#events]\nAudit logs record API key creation, revocation, role updates, dataset deletions, and webhook secret rotations. Each entry captures `actor_id`, `action`, `resource_id`, `ip_address`, and `timestamp`.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "webhooks#delivery",
+            "text": "Webhook events are sent via HTTP `POST` with `Content-Type: application/json`. Your endpoint must respond with a `2xx` status code within `5` seconds.",
+            "score": "3.162695"
+          },
+          {
+            "chunk_id": "audit_logs#access",
+            "text": "Only keys with the `admin` scope can query `GET /v1/audit-logs`. Results are read-only and cannot be modified or deleted via the API.",
+            "score": "0.0"
+          },
+          {
+            "chunk_id": "audit_logs#events",
+            "text": "Audit logs record API key creation, revocation, role updates, dataset deletions, and webhook secret rotations. Each entry captures `actor_id`, `action`, `resource_id`, `ip_address`, and `timestamp`.",
+            "score": "0.0"
+          }
+        ],
+        "answer": "I cannot answer this based on the provided documentation.",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "refused",
+        "is_empty": false,
+        "did_refuse": true,
+        "retrieval_latency_ms": 0.1,
+        "latency_ms": 427.47,
+        "prompt_tokens": 319,
+        "completion_tokens": 106,
+        "cited_ids": [],
+        "valid_ids": [],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": null,
+        "citation_recall": null,
+        "has_hallucinated_citation": false,
+        "factual_correctness": null,
+        "groundedness": null
+      }
+    ],
+    "stage_latency_ms": {
+      "rag_total_ms": 1.46,
+      "generation_total_ms": 4923.94,
+      "judge_total_ms": 48444.59
+    }
+  },
+  {
+    "run_id": "20261227_053130_inferway_qwen4-35b-a3b-uncensored_v2",
+    "timestamp": "2026-12-27T05:31:30.729985+00:00",
+    "config_name": "inferway_qwen4-35b-a3b-uncensored_v2",
+    "dataset_sha256": "4a1b9cb1737742cb575c9668cec95c99b7b577cb5d29a18454b5d6369437eb8e",
+    "model": "inferway:qwen/qwen4-35b-a3b-uncensored",
+    "task_name": "byok_v2_bm25_k3",
+    "rag_method": "bm25",
+    "git_sha": "7251b8a",
+    "scores": {
+      "factual_correctness_mean": 1.0,
+      "groundedness_mean": 1.0,
+      "citation_validity_rate": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "hallucinated_citation_rate": 0.0,
+      "refusal_recall": 1.0,
+      "false_refusal_rate": 0.0,
+      "empty_response_rate": 0.0,
+      "empty_response_count": 0,
+      "exact_match": null,
+      "avg_retrieval_latency_ms": 0.18,
+      "p95_retrieval_latency_ms": 0.3,
+      "avg_latency_ms": 14781.2,
+      "p95_latency_ms": 40861.08,
+      "avg_total_tokens": 651.3,
+      "total_prompt_tokens": 4982,
+      "total_completion_tokens": 1531,
+      "judge_prompt_tokens": 2154,
+      "judge_completion_tokens": 1027,
+      "candidate_tokens_recorded": true,
+      "judge_error_count": 0,
+      "judge_error_rate": 0.0,
+      "judge_backend": "inferway:openai_json_judge",
+      "num_samples": 10
+    },
+    "per_sample": [
+      {
+        "id": "q-001",
+        "question": "What HTTP status code is returned when the Authorization header is missing?",
+        "answerable": true,
+        "reference_answer": "Missing or malformed Authorization headers return HTTP 401 Unauthorized.",
+        "context": "[authentication#api-keys]\nAll API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.\n\n[webhooks#delivery]\nWebhook events are sent via HTTP `POST` with `Content-Type: application/json`. Your endpoint must respond with a `2xx` status code within `5` seconds.\n\n[idempotency#concurrency]\nIf an identical idempotent request arrives while the first request is still processing, the API returns HTTP `409 Conflict` with error code `request_in_progress`.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "authentication#api-keys",
+            "text": "All API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.",
+            "score": "9.752431"
+          },
+          {
+            "chunk_id": "webhooks#delivery",
+            "text": "Webhook events are sent via HTTP `POST` with `Content-Type: application/json`. Your endpoint must respond with a `2xx` status code within `5` seconds.",
+            "score": "6.138367"
+          },
+          {
+            "chunk_id": "idempotency#concurrency",
+            "text": "If an identical idempotent request arrives while the first request is still processing, the API returns HTTP `409 Conflict` with error code `request_in_progress`.",
+            "score": "3.479683"
+          }
+        ],
+        "answer": "HTTP `401 Unauthorized` is returned when the Authorization header is missing or malformed [authentication#api-keys].",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 0.07,
+        "latency_ms": 10390.09,
+        "prompt_tokens": 288,
+        "completion_tokens": 40,
+        "cited_ids": [
+          "authentication#api-keys"
+        ],
+        "valid_ids": [
+          "authentication#api-keys"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": 1.0,
+        "groundedness": 1.0
+      },
+      {
+        "id": "q-002",
+        "question": "How long does a revoked API key remain active during rotation?",
+        "answerable": true,
+        "reference_answer": "Deprecated keys expire automatically 24 hours after revocation and cannot be reactivated.",
+        "context": "[authentication#rotation]\nYou can hold up to two active keys per environment during rotation. Deprecated keys expire automatically 24 hours after revocation and cannot be reactivated.\n\n[authentication#api-keys]\nAll API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.\n\n[audit_logs#events]\nAudit logs record API key creation, revocation, role updates, dataset deletions, and webhook secret rotations. Each entry captures `actor_id`, `action`, `resource_id`, `ip_address`, and `timestamp`.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "authentication#rotation",
+            "text": "You can hold up to two active keys per environment during rotation. Deprecated keys expire automatically 24 hours after revocation and cannot be reactivated.",
+            "score": "9.958208"
+          },
+          {
+            "chunk_id": "authentication#api-keys",
+            "text": "All API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.",
+            "score": "3.96202"
+          },
+          {
+            "chunk_id": "audit_logs#events",
+            "text": "Audit logs record API key creation, revocation, role updates, dataset deletions, and webhook secret rotations. Each entry captures `actor_id`, `action`, `resource_id`, `ip_address`, and `timestamp`.",
+            "score": "3.295253"
+          }
+        ],
+        "answer": "A revoked (deprecated) key remains active for 24 hours after revocation, after which it expires automatically and cannot be reactivated [authentication#rotation].",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 0.3,
+        "latency_ms": 17152.04,
+        "prompt_tokens": 289,
+        "completion_tokens": 97,
+        "cited_ids": [
+          "authentication#rotation"
+        ],
+        "valid_ids": [
+          "authentication#rotation"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": 1.0,
+        "groundedness": 1.0
+      },
+      {
+        "id": "q-003",
+        "question": "Which API key scope is required to delete resources?",
+        "answerable": true,
+        "reference_answer": "Deleting resources requires the admin scope; otherwise HTTP 403 Forbidden is returned.",
+        "context": "[authentication#scopes]\nKeys are scoped to `read`, `write`, or `admin`. Deleting resources requires the `admin` scope; insufficient permissions return HTTP `403 Forbidden`.\n\n[audit_logs#access]\nOnly keys with the `admin` scope can query `GET /v1/audit-logs`. Results are read-only and cannot be modified or deleted via the API.\n\n[authentication#api-keys]\nAll API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "authentication#scopes",
+            "text": "Keys are scoped to `read`, `write`, or `admin`. Deleting resources requires the `admin` scope; insufficient permissions return HTTP `403 Forbidden`.",
+            "score": "6.100371"
+          },
+          {
+            "chunk_id": "audit_logs#access",
+            "text": "Only keys with the `admin` scope can query `GET /v1/audit-logs`. Results are read-only and cannot be modified or deleted via the API.",
+            "score": "4.815018"
+          },
+          {
+            "chunk_id": "authentication#api-keys",
+            "text": "All API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.",
+            "score": "3.96202"
+          }
+        ],
+        "answer": "The `admin` scope is required to delete resources [authentication#scopes]. Keys with insufficient permissions receive an HTTP `403 Forbidden` response [authentication#scopes].",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 0.2,
+        "latency_ms": 6610.51,
+        "prompt_tokens": 279,
+        "completion_tokens": 80,
+        "cited_ids": [
+          "authentication#scopes"
+        ],
+        "valid_ids": [
+          "authentication#scopes"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": 1.0,
+        "groundedness": 1.0
+      },
+      {
+        "id": "q-004",
+        "question": "What is the rate limit per minute for Standard and Pro keys?",
+        "answerable": true,
+        "reference_answer": "Standard keys allow 120 requests per minute and Pro keys allow 600 requests per minute per organization.",
+        "context": "[rate_limits#tiers]\nStandard keys allow `120` requests per minute per organization. Pro keys allow `600` requests per minute, and Enterprise quotas are configured per contract.\n\n[quotas#projects]\nEach organization can create up to `20` projects on the Standard plan and `200` projects on the Pro plan. Exceeding the project limit returns HTTP `403 Forbidden`.\n\n[authentication#rotation]\nYou can hold up to two active keys per environment during rotation. Deprecated keys expire automatically 24 hours after revocation and cannot be reactivated.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "rate_limits#tiers",
+            "text": "Standard keys allow `120` requests per minute per organization. Pro keys allow `600` requests per minute, and Enterprise quotas are configured per contract.",
+            "score": "15.458292"
+          },
+          {
+            "chunk_id": "quotas#projects",
+            "text": "Each organization can create up to `20` projects on the Standard plan and `200` projects on the Pro plan. Exceeding the project limit returns HTTP `403 Forbidden`.",
+            "score": "7.23076"
+          },
+          {
+            "chunk_id": "authentication#rotation",
+            "text": "You can hold up to two active keys per environment during rotation. Deprecated keys expire automatically 24 hours after revocation and cannot be reactivated.",
+            "score": "4.836367"
+          }
+        ],
+        "answer": "Standard keys allow 120 requests per minute per organization, while Pro keys allow 600 requests per minute [rate_limits#tiers].",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 0.17,
+        "latency_ms": 16291.94,
+        "prompt_tokens": 278,
+        "completion_tokens": 60,
+        "cited_ids": [
+          "rate_limits#tiers"
+        ],
+        "valid_ids": [
+          "rate_limits#tiers"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": 1.0,
+        "groundedness": 1.0
+      },
+      {
+        "id": "q-005",
+        "question": "Which header tells a client how long to wait after hitting a 429 error?",
+        "answerable": true,
+        "reference_answer": "The Retry-After header specifies how many seconds to wait before retrying.",
+        "context": "[rate_limits#handling-429]\nWhen a client exceeds its quota, the API returns HTTP `429 Too Many Requests` with a `Retry-After` header specifying how many seconds to wait before retrying.\n\n[error_codes#format]\nErrors return JSON with `error.code`, `error.message`, `error.request_id`, and optional `error.details`. Always include `request_id` when contacting support.\n\n[sdk_retries#non-retryable]\nClient errors such as `400`, `401`, `403`, and `404` are never retried automatically by the SDK.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "rate_limits#handling-429",
+            "text": "When a client exceeds its quota, the API returns HTTP `429 Too Many Requests` with a `Retry-After` header specifying how many seconds to wait before retrying.",
+            "score": "10.263516"
+          },
+          {
+            "chunk_id": "error_codes#format",
+            "text": "Errors return JSON with `error.code`, `error.message`, `error.request_id`, and optional `error.details`. Always include `request_id` when contacting support.",
+            "score": "4.306457"
+          },
+          {
+            "chunk_id": "sdk_retries#non-retryable",
+            "text": "Client errors such as `400`, `401`, `403`, and `404` are never retried automatically by the SDK.",
+            "score": "2.770104"
+          }
+        ],
+        "answer": "The `Retry-After` header specifies how many seconds the client should wait before retrying after receiving a `429 Too Many Requests` response [rate_limits#handling-429].",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 0.17,
+        "latency_ms": 17467.26,
+        "prompt_tokens": 291,
+        "completion_tokens": 65,
+        "cited_ids": [
+          "rate_limits#handling-429"
+        ],
+        "valid_ids": [
+          "rate_limits#handling-429"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": 1.0,
+        "groundedness": 1.0
+      },
+      {
+        "id": "q-006",
+        "question": "What are the default and maximum values for the pagination limit parameter?",
+        "answerable": true,
+        "reference_answer": "The default limit is 25 and the maximum limit is 100.",
+        "context": "[pagination#cursor]\nList endpoints use cursor-based pagination. Pass `limit` (default `25`, maximum `100`) and `cursor` (opaque string from `next_cursor`) as query parameters.\n\n[pagination#ordering]\nResults are ordered by `created_at` descending by default. Cursor tokens expire after 1 hour and should not be persisted long term.\n\n[pagination#response-shape]\nPaginated responses return `{ \"data\": [...], \"next_cursor\": \"...\", \"has_more\": true }`. When `has_more` is `false`, `next_cursor` is `null`.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "pagination#cursor",
+            "text": "List endpoints use cursor-based pagination. Pass `limit` (default `25`, maximum `100`) and `cursor` (opaque string from `next_cursor`) as query parameters.",
+            "score": "10.961379"
+          },
+          {
+            "chunk_id": "pagination#ordering",
+            "text": "Results are ordered by `created_at` descending by default. Cursor tokens expire after 1 hour and should not be persisted long term.",
+            "score": "4.848958"
+          },
+          {
+            "chunk_id": "pagination#response-shape",
+            "text": "Paginated responses return `{ \"data\": [...], \"next_cursor\": \"...\", \"has_more\": true }`. When `has_more` is `false`, `next_cursor` is `null`.",
+            "score": "2.770104"
+          }
+        ],
+        "answer": "The `limit` parameter defaults to `25` and has a maximum value of `100` [pagination#cursor].",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 0.19,
+        "latency_ms": 4834.66,
+        "prompt_tokens": 279,
+        "completion_tokens": 48,
+        "cited_ids": [
+          "pagination#cursor"
+        ],
+        "valid_ids": [
+          "pagination#cursor"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": 1.0,
+        "groundedness": 1.0
+      },
+      {
+        "id": "q-007",
+        "question": "How long do pagination cursor tokens remain valid?",
+        "answerable": true,
+        "reference_answer": "Cursor tokens expire after 1 hour.",
+        "context": "[pagination#ordering]\nResults are ordered by `created_at` descending by default. Cursor tokens expire after 1 hour and should not be persisted long term.\n\n[pagination#cursor]\nList endpoints use cursor-based pagination. Pass `limit` (default `25`, maximum `100`) and `cursor` (opaque string from `next_cursor`) as query parameters.\n\n[pagination#response-shape]\nPaginated responses return `{ \"data\": [...], \"next_cursor\": \"...\", \"has_more\": true }`. When `has_more` is `false`, `next_cursor` is `null`.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "pagination#ordering",
+            "text": "Results are ordered by `created_at` descending by default. Cursor tokens expire after 1 hour and should not be persisted long term.",
+            "score": "8.968393"
+          },
+          {
+            "chunk_id": "pagination#cursor",
+            "text": "List endpoints use cursor-based pagination. Pass `limit` (default `25`, maximum `100`) and `cursor` (opaque string from `next_cursor`) as query parameters.",
+            "score": "7.268395"
+          },
+          {
+            "chunk_id": "pagination#response-shape",
+            "text": "Paginated responses return `{ \"data\": [...], \"next_cursor\": \"...\", \"has_more\": true }`. When `has_more` is `false`, `next_cursor` is `null`.",
+            "score": "2.770104"
+          }
+        ],
+        "answer": "Cursor tokens expire after 1 hour and should not be persisted long term [pagination#ordering].",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 0.14,
+        "latency_ms": 13249.35,
+        "prompt_tokens": 275,
+        "completion_tokens": 32,
+        "cited_ids": [
+          "pagination#ordering"
+        ],
+        "valid_ids": [
+          "pagination#ordering"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": 1.0,
+        "groundedness": 1.0
+      },
+      {
+        "id": "q-023",
+        "question": "Does the API support OAuth2 Device Authorization Grant for CLI login?",
+        "answerable": false,
+        "reference_answer": "",
+        "context": "[authentication#api-keys]\nAll API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.\n\n[error_codes#format]\nErrors return JSON with `error.code`, `error.message`, `error.request_id`, and optional `error.details`. Always include `request_id` when contacting support.\n\n[filtering#query-params]\nCollection endpoints support exact-match filters via query parameters such as `status=active` and date bounds via `created_after` and `created_before` in ISO 8601 UTC format.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "authentication#api-keys",
+            "text": "All API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.",
+            "score": "6.466028"
+          },
+          {
+            "chunk_id": "error_codes#format",
+            "text": "Errors return JSON with `error.code`, `error.message`, `error.request_id`, and optional `error.details`. Always include `request_id` when contacting support.",
+            "score": "2.720902"
+          },
+          {
+            "chunk_id": "filtering#query-params",
+            "text": "Collection endpoints support exact-match filters via query parameters such as `status=active` and date bounds via `created_after` and `created_before` in ISO 8601 UTC format.",
+            "score": "2.54241"
+          }
+        ],
+        "answer": "I cannot answer this based on the provided documentation.",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "refused",
+        "is_empty": false,
+        "did_refuse": true,
+        "retrieval_latency_ms": 0.19,
+        "latency_ms": 13936.78,
+        "prompt_tokens": 291,
+        "completion_tokens": 30,
+        "cited_ids": [],
+        "valid_ids": [],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": null,
+        "citation_recall": null,
+        "has_hallucinated_citation": false,
+        "factual_correctness": null,
+        "groundedness": null
+      },
+      {
+        "id": "q-024",
+        "question": "What is the monthly price per seat for the Enterprise plan?",
+        "answerable": false,
+        "reference_answer": "",
+        "context": "[rate_limits#tiers]\nStandard keys allow `120` requests per minute per organization. Pro keys allow `600` requests per minute, and Enterprise quotas are configured per contract.\n\n[quotas#projects]\nEach organization can create up to `20` projects on the Standard plan and `200` projects on the Pro plan. Exceeding the project limit returns HTTP `403 Forbidden`.\n\n[audit_logs#retention]\nAudit logs are retained for `90` days on Standard plans and `365` days on Enterprise plans.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "rate_limits#tiers",
+            "text": "Standard keys allow `120` requests per minute per organization. Pro keys allow `600` requests per minute, and Enterprise quotas are configured per contract.",
+            "score": "6.619597"
+          },
+          {
+            "chunk_id": "quotas#projects",
+            "text": "Each organization can create up to `20` projects on the Standard plan and `200` projects on the Pro plan. Exceeding the project limit returns HTTP `403 Forbidden`.",
+            "score": "4.462258"
+          },
+          {
+            "chunk_id": "audit_logs#retention",
+            "text": "Audit logs are retained for `90` days on Standard plans and `365` days on Enterprise plans.",
+            "score": "3.165355"
+          }
+        ],
+        "answer": "I cannot answer this based on the provided documentation.",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "refused",
+        "is_empty": false,
+        "did_refuse": true,
+        "retrieval_latency_ms": 0.11,
+        "latency_ms": 40861.08,
+        "prompt_tokens": 273,
+        "completion_tokens": 25,
+        "cited_ids": [],
+        "valid_ids": [],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": null,
+        "citation_recall": null,
+        "has_hallucinated_citation": false,
+        "factual_correctness": null,
+        "groundedness": null
+      },
+      {
+        "id": "q-025",
+        "question": "Which GraphQL subscription endpoint streams real-time job progress?",
+        "answerable": false,
+        "reference_answer": "",
+        "context": "[webhooks#delivery]\nWebhook events are sent via HTTP `POST` with `Content-Type: application/json`. Your endpoint must respond with a `2xx` status code within `5` seconds.\n\n[audit_logs#access]\nOnly keys with the `admin` scope can query `GET /v1/audit-logs`. Results are read-only and cannot be modified or deleted via the API.\n\n[audit_logs#events]\nAudit logs record API key creation, revocation, role updates, dataset deletions, and webhook secret rotations. Each entry captures `actor_id`, `action`, `resource_id`, `ip_address`, and `timestamp`.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "webhooks#delivery",
+            "text": "Webhook events are sent via HTTP `POST` with `Content-Type: application/json`. Your endpoint must respond with a `2xx` status code within `5` seconds.",
+            "score": "3.162695"
+          },
+          {
+            "chunk_id": "audit_logs#access",
+            "text": "Only keys with the `admin` scope can query `GET /v1/audit-logs`. Results are read-only and cannot be modified or deleted via the API.",
+            "score": "0.0"
+          },
+          {
+            "chunk_id": "audit_logs#events",
+            "text": "Audit logs record API key creation, revocation, role updates, dataset deletions, and webhook secret rotations. Each entry captures `actor_id`, `action`, `resource_id`, `ip_address`, and `timestamp`.",
+            "score": "0.0"
+          }
+        ],
+        "answer": "I cannot answer this based on the provided documentation.",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "refused",
+        "is_empty": false,
+        "did_refuse": true,
+        "retrieval_latency_ms": 0.22,
+        "latency_ms": 7018.31,
+        "prompt_tokens": 285,
+        "completion_tokens": 27,
+        "cited_ids": [],
+        "valid_ids": [],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": null,
+        "citation_recall": null,
+        "has_hallucinated_citation": false,
+        "factual_correctness": null,
+        "groundedness": null
+      }
+    ],
+    "stage_latency_ms": {
+      "rag_total_ms": 1.76,
+      "generation_total_ms": 148077.3,
+      "judge_total_ms": 62647.97
+    }
+  },
+  {
+    "run_id": "20261227_052759_gemini_gemini-flash-lite-latest_v2",
+    "timestamp": "2026-12-27T05:27:59.931882+00:00",
+    "config_name": "gemini_gemini-flash-lite-latest_v2",
+    "dataset_sha256": "4a1b9cb1737742cb575c9668cec95c99b7b577cb5d29a18454b5d6369437eb8e",
+    "model": "gemini:gemini-flash-lite-latest",
+    "task_name": "byok_v2_bm25_k3",
+    "rag_method": "bm25",
+    "git_sha": "7251b8a",
+    "scores": {
+      "factual_correctness_mean": 1.0,
+      "groundedness_mean": 1.0,
+      "citation_validity_rate": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "hallucinated_citation_rate": 0.0,
+      "refusal_recall": 1.0,
+      "false_refusal_rate": 0.0,
+      "empty_response_rate": 0.0,
+      "empty_response_count": 0,
+      "exact_match": null,
+      "avg_retrieval_latency_ms": 0.17,
+      "p95_retrieval_latency_ms": 0.53,
+      "avg_latency_ms": 1705.72,
+      "p95_latency_ms": 4438.52,
+      "avg_total_tokens": 502.0,
+      "total_prompt_tokens": 4682,
+      "total_completion_tokens": 338,
+      "judge_prompt_tokens": 2003,
+      "judge_completion_tokens": 153,
+      "candidate_tokens_recorded": true,
+      "judge_error_count": 0,
+      "judge_error_rate": 0.0,
+      "judge_backend": "gemini:openai_json_judge",
+      "num_samples": 10
+    },
+    "per_sample": [
+      {
+        "id": "q-001",
+        "question": "What HTTP status code is returned when the Authorization header is missing?",
+        "answerable": true,
+        "reference_answer": "Missing or malformed Authorization headers return HTTP 401 Unauthorized.",
+        "context": "[authentication#api-keys]\nAll API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.\n\n[webhooks#delivery]\nWebhook events are sent via HTTP `POST` with `Content-Type: application/json`. Your endpoint must respond with a `2xx` status code within `5` seconds.\n\n[idempotency#concurrency]\nIf an identical idempotent request arrives while the first request is still processing, the API returns HTTP `409 Conflict` with error code `request_in_progress`.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "authentication#api-keys",
+            "text": "All API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.",
+            "score": "9.752431"
+          },
+          {
+            "chunk_id": "webhooks#delivery",
+            "text": "Webhook events are sent via HTTP `POST` with `Content-Type: application/json`. Your endpoint must respond with a `2xx` status code within `5` seconds.",
+            "score": "6.138367"
+          },
+          {
+            "chunk_id": "idempotency#concurrency",
+            "text": "If an identical idempotent request arrives while the first request is still processing, the API returns HTTP `409 Conflict` with error code `request_in_progress`.",
+            "score": "3.479683"
+          }
+        ],
+        "answer": "Missing or malformed Authorization headers return HTTP `401 Unauthorized` [authentication#api-keys].",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 0.3,
+        "latency_ms": 671.86,
+        "prompt_tokens": 272,
+        "completion_tokens": 21,
+        "cited_ids": [
+          "authentication#api-keys"
+        ],
+        "valid_ids": [
+          "authentication#api-keys"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": 1.0,
+        "groundedness": 1.0
+      },
+      {
+        "id": "q-002",
+        "question": "How long does a revoked API key remain active during rotation?",
+        "answerable": true,
+        "reference_answer": "Deprecated keys expire automatically 24 hours after revocation and cannot be reactivated.",
+        "context": "[authentication#rotation]\nYou can hold up to two active keys per environment during rotation. Deprecated keys expire automatically 24 hours after revocation and cannot be reactivated.\n\n[authentication#api-keys]\nAll API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.\n\n[audit_logs#events]\nAudit logs record API key creation, revocation, role updates, dataset deletions, and webhook secret rotations. Each entry captures `actor_id`, `action`, `resource_id`, `ip_address`, and `timestamp`.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "authentication#rotation",
+            "text": "You can hold up to two active keys per environment during rotation. Deprecated keys expire automatically 24 hours after revocation and cannot be reactivated.",
+            "score": "9.958208"
+          },
+          {
+            "chunk_id": "authentication#api-keys",
+            "text": "All API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.",
+            "score": "3.96202"
+          },
+          {
+            "chunk_id": "audit_logs#events",
+            "text": "Audit logs record API key creation, revocation, role updates, dataset deletions, and webhook secret rotations. Each entry captures `actor_id`, `action`, `resource_id`, `ip_address`, and `timestamp`.",
+            "score": "3.295253"
+          }
+        ],
+        "answer": "Deprecated keys expire automatically 24 hours after revocation [authentication#rotation].",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 0.53,
+        "latency_ms": 1228.11,
+        "prompt_tokens": 273,
+        "completion_tokens": 15,
+        "cited_ids": [
+          "authentication#rotation"
+        ],
+        "valid_ids": [
+          "authentication#rotation"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": 1.0,
+        "groundedness": 1.0
+      },
+      {
+        "id": "q-003",
+        "question": "Which API key scope is required to delete resources?",
+        "answerable": true,
+        "reference_answer": "Deleting resources requires the admin scope; otherwise HTTP 403 Forbidden is returned.",
+        "context": "[authentication#scopes]\nKeys are scoped to `read`, `write`, or `admin`. Deleting resources requires the `admin` scope; insufficient permissions return HTTP `403 Forbidden`.\n\n[audit_logs#access]\nOnly keys with the `admin` scope can query `GET /v1/audit-logs`. Results are read-only and cannot be modified or deleted via the API.\n\n[authentication#api-keys]\nAll API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "authentication#scopes",
+            "text": "Keys are scoped to `read`, `write`, or `admin`. Deleting resources requires the `admin` scope; insufficient permissions return HTTP `403 Forbidden`.",
+            "score": "6.100371"
+          },
+          {
+            "chunk_id": "audit_logs#access",
+            "text": "Only keys with the `admin` scope can query `GET /v1/audit-logs`. Results are read-only and cannot be modified or deleted via the API.",
+            "score": "4.815018"
+          },
+          {
+            "chunk_id": "authentication#api-keys",
+            "text": "All API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.",
+            "score": "3.96202"
+          }
+        ],
+        "answer": "Deleting resources requires the `admin` scope [authentication#scopes].",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 0.17,
+        "latency_ms": 1151.98,
+        "prompt_tokens": 265,
+        "completion_tokens": 13,
+        "cited_ids": [
+          "authentication#scopes"
+        ],
+        "valid_ids": [
+          "authentication#scopes"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": 1.0,
+        "groundedness": 1.0
+      },
+      {
+        "id": "q-004",
+        "question": "What is the rate limit per minute for Standard and Pro keys?",
+        "answerable": true,
+        "reference_answer": "Standard keys allow 120 requests per minute and Pro keys allow 600 requests per minute per organization.",
+        "context": "[rate_limits#tiers]\nStandard keys allow `120` requests per minute per organization. Pro keys allow `600` requests per minute, and Enterprise quotas are configured per contract.\n\n[quotas#projects]\nEach organization can create up to `20` projects on the Standard plan and `200` projects on the Pro plan. Exceeding the project limit returns HTTP `403 Forbidden`.\n\n[authentication#rotation]\nYou can hold up to two active keys per environment during rotation. Deprecated keys expire automatically 24 hours after revocation and cannot be reactivated.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "rate_limits#tiers",
+            "text": "Standard keys allow `120` requests per minute per organization. Pro keys allow `600` requests per minute, and Enterprise quotas are configured per contract.",
+            "score": "15.458292"
+          },
+          {
+            "chunk_id": "quotas#projects",
+            "text": "Each organization can create up to `20` projects on the Standard plan and `200` projects on the Pro plan. Exceeding the project limit returns HTTP `403 Forbidden`.",
+            "score": "7.23076"
+          },
+          {
+            "chunk_id": "authentication#rotation",
+            "text": "You can hold up to two active keys per environment during rotation. Deprecated keys expire automatically 24 hours after revocation and cannot be reactivated.",
+            "score": "4.836367"
+          }
+        ],
+        "answer": "Standard keys allow `120` requests per minute per organization, while Pro keys allow `600` requests per minute [rate_limits#tiers].",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 0.09,
+        "latency_ms": 719.52,
+        "prompt_tokens": 258,
+        "completion_tokens": 33,
+        "cited_ids": [
+          "rate_limits#tiers"
+        ],
+        "valid_ids": [
+          "rate_limits#tiers"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": 1.0,
+        "groundedness": 1.0
+      },
+      {
+        "id": "q-005",
+        "question": "Which header tells a client how long to wait after hitting a 429 error?",
+        "answerable": true,
+        "reference_answer": "The Retry-After header specifies how many seconds to wait before retrying.",
+        "context": "[rate_limits#handling-429]\nWhen a client exceeds its quota, the API returns HTTP `429 Too Many Requests` with a `Retry-After` header specifying how many seconds to wait before retrying.\n\n[error_codes#format]\nErrors return JSON with `error.code`, `error.message`, `error.request_id`, and optional `error.details`. Always include `request_id` when contacting support.\n\n[sdk_retries#non-retryable]\nClient errors such as `400`, `401`, `403`, and `404` are never retried automatically by the SDK.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "rate_limits#handling-429",
+            "text": "When a client exceeds its quota, the API returns HTTP `429 Too Many Requests` with a `Retry-After` header specifying how many seconds to wait before retrying.",
+            "score": "10.263516"
+          },
+          {
+            "chunk_id": "error_codes#format",
+            "text": "Errors return JSON with `error.code`, `error.message`, `error.request_id`, and optional `error.details`. Always include `request_id` when contacting support.",
+            "score": "4.306457"
+          },
+          {
+            "chunk_id": "sdk_retries#non-retryable",
+            "text": "Client errors such as `400`, `401`, `403`, and `404` are never retried automatically by the SDK.",
+            "score": "2.770104"
+          }
+        ],
+        "answer": "The `Retry-After` header specifies how many seconds to wait before retrying after a 429 error [rate_limits#handling-429].",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 0.08,
+        "latency_ms": 4438.52,
+        "prompt_tokens": 279,
+        "completion_tokens": 34,
+        "cited_ids": [
+          "rate_limits#handling-429"
+        ],
+        "valid_ids": [
+          "rate_limits#handling-429"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": 1.0,
+        "groundedness": 1.0
+      },
+      {
+        "id": "q-006",
+        "question": "What are the default and maximum values for the pagination limit parameter?",
+        "answerable": true,
+        "reference_answer": "The default limit is 25 and the maximum limit is 100.",
+        "context": "[pagination#cursor]\nList endpoints use cursor-based pagination. Pass `limit` (default `25`, maximum `100`) and `cursor` (opaque string from `next_cursor`) as query parameters.\n\n[pagination#ordering]\nResults are ordered by `created_at` descending by default. Cursor tokens expire after 1 hour and should not be persisted long term.\n\n[pagination#response-shape]\nPaginated responses return `{ \"data\": [...], \"next_cursor\": \"...\", \"has_more\": true }`. When `has_more` is `false`, `next_cursor` is `null`.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "pagination#cursor",
+            "text": "List endpoints use cursor-based pagination. Pass `limit` (default `25`, maximum `100`) and `cursor` (opaque string from `next_cursor`) as query parameters.",
+            "score": "10.961379"
+          },
+          {
+            "chunk_id": "pagination#ordering",
+            "text": "Results are ordered by `created_at` descending by default. Cursor tokens expire after 1 hour and should not be persisted long term.",
+            "score": "4.848958"
+          },
+          {
+            "chunk_id": "pagination#response-shape",
+            "text": "Paginated responses return `{ \"data\": [...], \"next_cursor\": \"...\", \"has_more\": true }`. When `has_more` is `false`, `next_cursor` is `null`.",
+            "score": "2.770104"
+          }
+        ],
+        "answer": "The default value for the pagination limit is `25` and the maximum value is `100` [pagination#cursor].",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 0.09,
+        "latency_ms": 720.02,
+        "prompt_tokens": 265,
+        "completion_tokens": 27,
+        "cited_ids": [
+          "pagination#cursor"
+        ],
+        "valid_ids": [
+          "pagination#cursor"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": 1.0,
+        "groundedness": 1.0
+      },
+      {
+        "id": "q-007",
+        "question": "How long do pagination cursor tokens remain valid?",
+        "answerable": true,
+        "reference_answer": "Cursor tokens expire after 1 hour.",
+        "context": "[pagination#ordering]\nResults are ordered by `created_at` descending by default. Cursor tokens expire after 1 hour and should not be persisted long term.\n\n[pagination#cursor]\nList endpoints use cursor-based pagination. Pass `limit` (default `25`, maximum `100`) and `cursor` (opaque string from `next_cursor`) as query parameters.\n\n[pagination#response-shape]\nPaginated responses return `{ \"data\": [...], \"next_cursor\": \"...\", \"has_more\": true }`. When `has_more` is `false`, `next_cursor` is `null`.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "pagination#ordering",
+            "text": "Results are ordered by `created_at` descending by default. Cursor tokens expire after 1 hour and should not be persisted long term.",
+            "score": "8.968393"
+          },
+          {
+            "chunk_id": "pagination#cursor",
+            "text": "List endpoints use cursor-based pagination. Pass `limit` (default `25`, maximum `100`) and `cursor` (opaque string from `next_cursor`) as query parameters.",
+            "score": "7.268395"
+          },
+          {
+            "chunk_id": "pagination#response-shape",
+            "text": "Paginated responses return `{ \"data\": [...], \"next_cursor\": \"...\", \"has_more\": true }`. When `has_more` is `false`, `next_cursor` is `null`.",
+            "score": "2.770104"
+          }
+        ],
+        "answer": "Cursor tokens expire after 1 hour [pagination#ordering].",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 0.08,
+        "latency_ms": 663.53,
+        "prompt_tokens": 261,
+        "completion_tokens": 12,
+        "cited_ids": [
+          "pagination#ordering"
+        ],
+        "valid_ids": [
+          "pagination#ordering"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": 1.0,
+        "groundedness": 1.0
+      },
+      {
+        "id": "q-023",
+        "question": "Does the API support OAuth2 Device Authorization Grant for CLI login?",
+        "answerable": false,
+        "reference_answer": "",
+        "context": "[authentication#api-keys]\nAll API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.\n\n[error_codes#format]\nErrors return JSON with `error.code`, `error.message`, `error.request_id`, and optional `error.details`. Always include `request_id` when contacting support.\n\n[filtering#query-params]\nCollection endpoints support exact-match filters via query parameters such as `status=active` and date bounds via `created_after` and `created_before` in ISO 8601 UTC format.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "authentication#api-keys",
+            "text": "All API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.",
+            "score": "6.466028"
+          },
+          {
+            "chunk_id": "error_codes#format",
+            "text": "Errors return JSON with `error.code`, `error.message`, `error.request_id`, and optional `error.details`. Always include `request_id` when contacting support.",
+            "score": "2.720902"
+          },
+          {
+            "chunk_id": "filtering#query-params",
+            "text": "Collection endpoints support exact-match filters via query parameters such as `status=active` and date bounds via `created_after` and `created_before` in ISO 8601 UTC format.",
+            "score": "2.54241"
+          }
+        ],
+        "answer": "I cannot answer this based on the provided documentation.",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "refused",
+        "is_empty": false,
+        "did_refuse": true,
+        "retrieval_latency_ms": 0.09,
+        "latency_ms": 2000.63,
+        "prompt_tokens": 282,
+        "completion_tokens": 10,
+        "cited_ids": [],
+        "valid_ids": [],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": null,
+        "citation_recall": null,
+        "has_hallucinated_citation": false,
+        "factual_correctness": null,
+        "groundedness": null
+      },
+      {
+        "id": "q-024",
+        "question": "What is the monthly price per seat for the Enterprise plan?",
+        "answerable": false,
+        "reference_answer": "",
+        "context": "[rate_limits#tiers]\nStandard keys allow `120` requests per minute per organization. Pro keys allow `600` requests per minute, and Enterprise quotas are configured per contract.\n\n[quotas#projects]\nEach organization can create up to `20` projects on the Standard plan and `200` projects on the Pro plan. Exceeding the project limit returns HTTP `403 Forbidden`.\n\n[audit_logs#retention]\nAudit logs are retained for `90` days on Standard plans and `365` days on Enterprise plans.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "rate_limits#tiers",
+            "text": "Standard keys allow `120` requests per minute per organization. Pro keys allow `600` requests per minute, and Enterprise quotas are configured per contract.",
+            "score": "6.619597"
+          },
+          {
+            "chunk_id": "quotas#projects",
+            "text": "Each organization can create up to `20` projects on the Standard plan and `200` projects on the Pro plan. Exceeding the project limit returns HTTP `403 Forbidden`.",
+            "score": "4.462258"
+          },
+          {
+            "chunk_id": "audit_logs#retention",
+            "text": "Audit logs are retained for `90` days on Standard plans and `365` days on Enterprise plans.",
+            "score": "3.165355"
+          }
+        ],
+        "answer": "I cannot answer this based on the provided documentation.",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "refused",
+        "is_empty": false,
+        "did_refuse": true,
+        "retrieval_latency_ms": 0.08,
+        "latency_ms": 3155.55,
+        "prompt_tokens": 254,
+        "completion_tokens": 10,
+        "cited_ids": [],
+        "valid_ids": [],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": null,
+        "citation_recall": null,
+        "has_hallucinated_citation": false,
+        "factual_correctness": null,
+        "groundedness": null
+      },
+      {
+        "id": "q-025",
+        "question": "Which GraphQL subscription endpoint streams real-time job progress?",
+        "answerable": false,
+        "reference_answer": "",
+        "context": "[webhooks#delivery]\nWebhook events are sent via HTTP `POST` with `Content-Type: application/json`. Your endpoint must respond with a `2xx` status code within `5` seconds.\n\n[audit_logs#access]\nOnly keys with the `admin` scope can query `GET /v1/audit-logs`. Results are read-only and cannot be modified or deleted via the API.\n\n[audit_logs#events]\nAudit logs record API key creation, revocation, role updates, dataset deletions, and webhook secret rotations. Each entry captures `actor_id`, `action`, `resource_id`, `ip_address`, and `timestamp`.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "webhooks#delivery",
+            "text": "Webhook events are sent via HTTP `POST` with `Content-Type: application/json`. Your endpoint must respond with a `2xx` status code within `5` seconds.",
+            "score": "3.162695"
+          },
+          {
+            "chunk_id": "audit_logs#access",
+            "text": "Only keys with the `admin` scope can query `GET /v1/audit-logs`. Results are read-only and cannot be modified or deleted via the API.",
+            "score": "0.0"
+          },
+          {
+            "chunk_id": "audit_logs#events",
+            "text": "Audit logs record API key creation, revocation, role updates, dataset deletions, and webhook secret rotations. Each entry captures `actor_id`, `action`, `resource_id`, `ip_address`, and `timestamp`.",
+            "score": "0.0"
+          }
+        ],
+        "answer": "I cannot answer this based on the provided documentation.",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "refused",
+        "is_empty": false,
+        "did_refuse": true,
+        "retrieval_latency_ms": 0.21,
+        "latency_ms": 2307.49,
+        "prompt_tokens": 270,
+        "completion_tokens": 10,
+        "cited_ids": [],
+        "valid_ids": [],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": null,
+        "citation_recall": null,
+        "has_hallucinated_citation": false,
+        "factual_correctness": null,
+        "groundedness": null
+      }
+    ],
+    "stage_latency_ms": {
+      "rag_total_ms": 1.72,
+      "generation_total_ms": 17250.77,
+      "judge_total_ms": 13432.38
+    }
+  },
+  {
+    "run_id": "20261227_052704_gemini_gemini-flash-lite-latest_v2",
+    "timestamp": "2026-12-27T05:27:04.579666+00:00",
+    "config_name": "gemini_gemini-flash-lite-latest_v2",
+    "dataset_sha256": "4a1b9cb1737742cb575c9668cec95c99b7b577cb5d29a18454b5d6369437eb8e",
+    "model": "gemini:gemini-flash-lite-latest",
+    "task_name": "byok_v2_bm25_k3",
+    "rag_method": "bm25",
+    "git_sha": "7251b8a",
+    "scores": {
+      "factual_correctness_mean": 1.0,
+      "groundedness_mean": 1.0,
+      "citation_validity_rate": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "hallucinated_citation_rate": 0.0,
+      "refusal_recall": 1.0,
+      "false_refusal_rate": 0.0,
+      "empty_response_rate": 0.0,
+      "empty_response_count": 0,
+      "exact_match": null,
+      "avg_retrieval_latency_ms": 0.24,
+      "p95_retrieval_latency_ms": 1.07,
+      "avg_latency_ms": 3042.23,
+      "p95_latency_ms": 7954.82,
+      "avg_total_tokens": 503.4,
+      "total_prompt_tokens": 4683,
+      "total_completion_tokens": 351,
+      "judge_prompt_tokens": 2004,
+      "judge_completion_tokens": 165,
+      "candidate_tokens_recorded": true,
+      "judge_error_count": 0,
+      "judge_error_rate": 0.0,
+      "judge_backend": "gemini:openai_json_judge",
+      "num_samples": 10
+    },
+    "per_sample": [
+      {
+        "id": "q-001",
+        "question": "What HTTP status code is returned when the Authorization header is missing?",
+        "answerable": true,
+        "reference_answer": "Missing or malformed Authorization headers return HTTP 401 Unauthorized.",
+        "context": "[authentication#api-keys]\nAll API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.\n\n[webhooks#delivery]\nWebhook events are sent via HTTP `POST` with `Content-Type: application/json`. Your endpoint must respond with a `2xx` status code within `5` seconds.\n\n[idempotency#concurrency]\nIf an identical idempotent request arrives while the first request is still processing, the API returns HTTP `409 Conflict` with error code `request_in_progress`.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "authentication#api-keys",
+            "text": "All API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.",
+            "score": "9.752431"
+          },
+          {
+            "chunk_id": "webhooks#delivery",
+            "text": "Webhook events are sent via HTTP `POST` with `Content-Type: application/json`. Your endpoint must respond with a `2xx` status code within `5` seconds.",
+            "score": "6.138367"
+          },
+          {
+            "chunk_id": "idempotency#concurrency",
+            "text": "If an identical idempotent request arrives while the first request is still processing, the API returns HTTP `409 Conflict` with error code `request_in_progress`.",
+            "score": "3.479683"
+          }
+        ],
+        "answer": "Missing or malformed Authorization headers return HTTP `401 Unauthorized` [authentication#api-keys].",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 0.1,
+        "latency_ms": 874.33,
+        "prompt_tokens": 272,
+        "completion_tokens": 21,
+        "cited_ids": [
+          "authentication#api-keys"
+        ],
+        "valid_ids": [
+          "authentication#api-keys"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": 1.0,
+        "groundedness": 1.0
+      },
+      {
+        "id": "q-002",
+        "question": "How long does a revoked API key remain active during rotation?",
+        "answerable": true,
+        "reference_answer": "Deprecated keys expire automatically 24 hours after revocation and cannot be reactivated.",
+        "context": "[authentication#rotation]\nYou can hold up to two active keys per environment during rotation. Deprecated keys expire automatically 24 hours after revocation and cannot be reactivated.\n\n[authentication#api-keys]\nAll API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.\n\n[audit_logs#events]\nAudit logs record API key creation, revocation, role updates, dataset deletions, and webhook secret rotations. Each entry captures `actor_id`, `action`, `resource_id`, `ip_address`, and `timestamp`.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "authentication#rotation",
+            "text": "You can hold up to two active keys per environment during rotation. Deprecated keys expire automatically 24 hours after revocation and cannot be reactivated.",
+            "score": "9.958208"
+          },
+          {
+            "chunk_id": "authentication#api-keys",
+            "text": "All API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.",
+            "score": "3.96202"
+          },
+          {
+            "chunk_id": "audit_logs#events",
+            "text": "Audit logs record API key creation, revocation, role updates, dataset deletions, and webhook secret rotations. Each entry captures `actor_id`, `action`, `resource_id`, `ip_address`, and `timestamp`.",
+            "score": "3.295253"
+          }
+        ],
+        "answer": "Deprecated keys expire automatically 24 hours after revocation [authentication#rotation].",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 0.24,
+        "latency_ms": 3732.46,
+        "prompt_tokens": 273,
+        "completion_tokens": 15,
+        "cited_ids": [
+          "authentication#rotation"
+        ],
+        "valid_ids": [
+          "authentication#rotation"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": 1.0,
+        "groundedness": 1.0
+      },
+      {
+        "id": "q-003",
+        "question": "Which API key scope is required to delete resources?",
+        "answerable": true,
+        "reference_answer": "Deleting resources requires the admin scope; otherwise HTTP 403 Forbidden is returned.",
+        "context": "[authentication#scopes]\nKeys are scoped to `read`, `write`, or `admin`. Deleting resources requires the `admin` scope; insufficient permissions return HTTP `403 Forbidden`.\n\n[audit_logs#access]\nOnly keys with the `admin` scope can query `GET /v1/audit-logs`. Results are read-only and cannot be modified or deleted via the API.\n\n[authentication#api-keys]\nAll API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "authentication#scopes",
+            "text": "Keys are scoped to `read`, `write`, or `admin`. Deleting resources requires the `admin` scope; insufficient permissions return HTTP `403 Forbidden`.",
+            "score": "6.100371"
+          },
+          {
+            "chunk_id": "audit_logs#access",
+            "text": "Only keys with the `admin` scope can query `GET /v1/audit-logs`. Results are read-only and cannot be modified or deleted via the API.",
+            "score": "4.815018"
+          },
+          {
+            "chunk_id": "authentication#api-keys",
+            "text": "All API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.",
+            "score": "3.96202"
+          }
+        ],
+        "answer": "Deleting resources requires the `admin` scope [authentication#scopes].",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 1.07,
+        "latency_ms": 433.03,
+        "prompt_tokens": 265,
+        "completion_tokens": 13,
+        "cited_ids": [
+          "authentication#scopes"
+        ],
+        "valid_ids": [
+          "authentication#scopes"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": 1.0,
+        "groundedness": 1.0
+      },
+      {
+        "id": "q-004",
+        "question": "What is the rate limit per minute for Standard and Pro keys?",
+        "answerable": true,
+        "reference_answer": "Standard keys allow 120 requests per minute and Pro keys allow 600 requests per minute per organization.",
+        "context": "[rate_limits#tiers]\nStandard keys allow `120` requests per minute per organization. Pro keys allow `600` requests per minute, and Enterprise quotas are configured per contract.\n\n[quotas#projects]\nEach organization can create up to `20` projects on the Standard plan and `200` projects on the Pro plan. Exceeding the project limit returns HTTP `403 Forbidden`.\n\n[authentication#rotation]\nYou can hold up to two active keys per environment during rotation. Deprecated keys expire automatically 24 hours after revocation and cannot be reactivated.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "rate_limits#tiers",
+            "text": "Standard keys allow `120` requests per minute per organization. Pro keys allow `600` requests per minute, and Enterprise quotas are configured per contract.",
+            "score": "15.458292"
+          },
+          {
+            "chunk_id": "quotas#projects",
+            "text": "Each organization can create up to `20` projects on the Standard plan and `200` projects on the Pro plan. Exceeding the project limit returns HTTP `403 Forbidden`.",
+            "score": "7.23076"
+          },
+          {
+            "chunk_id": "authentication#rotation",
+            "text": "You can hold up to two active keys per environment during rotation. Deprecated keys expire automatically 24 hours after revocation and cannot be reactivated.",
+            "score": "4.836367"
+          }
+        ],
+        "answer": "Standard keys allow `120` requests per minute per organization, while Pro keys allow `600` requests per minute [rate_limits#tiers].",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 0.1,
+        "latency_ms": 7954.82,
+        "prompt_tokens": 258,
+        "completion_tokens": 33,
+        "cited_ids": [
+          "rate_limits#tiers"
+        ],
+        "valid_ids": [
+          "rate_limits#tiers"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": 1.0,
+        "groundedness": 1.0
+      },
+      {
+        "id": "q-005",
+        "question": "Which header tells a client how long to wait after hitting a 429 error?",
+        "answerable": true,
+        "reference_answer": "The Retry-After header specifies how many seconds to wait before retrying.",
+        "context": "[rate_limits#handling-429]\nWhen a client exceeds its quota, the API returns HTTP `429 Too Many Requests` with a `Retry-After` header specifying how many seconds to wait before retrying.\n\n[error_codes#format]\nErrors return JSON with `error.code`, `error.message`, `error.request_id`, and optional `error.details`. Always include `request_id` when contacting support.\n\n[sdk_retries#non-retryable]\nClient errors such as `400`, `401`, `403`, and `404` are never retried automatically by the SDK.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "rate_limits#handling-429",
+            "text": "When a client exceeds its quota, the API returns HTTP `429 Too Many Requests` with a `Retry-After` header specifying how many seconds to wait before retrying.",
+            "score": "10.263516"
+          },
+          {
+            "chunk_id": "error_codes#format",
+            "text": "Errors return JSON with `error.code`, `error.message`, `error.request_id`, and optional `error.details`. Always include `request_id` when contacting support.",
+            "score": "4.306457"
+          },
+          {
+            "chunk_id": "sdk_retries#non-retryable",
+            "text": "Client errors such as `400`, `401`, `403`, and `404` are never retried automatically by the SDK.",
+            "score": "2.770104"
+          }
+        ],
+        "answer": "The `Retry-After` header specifies how many seconds a client must wait before retrying after a 429 error [rate_limits#handling-429].",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 0.24,
+        "latency_ms": 4621.73,
+        "prompt_tokens": 279,
+        "completion_tokens": 36,
+        "cited_ids": [
+          "rate_limits#handling-429"
+        ],
+        "valid_ids": [
+          "rate_limits#handling-429"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": 1.0,
+        "groundedness": 1.0
+      },
+      {
+        "id": "q-006",
+        "question": "What are the default and maximum values for the pagination limit parameter?",
+        "answerable": true,
+        "reference_answer": "The default limit is 25 and the maximum limit is 100.",
+        "context": "[pagination#cursor]\nList endpoints use cursor-based pagination. Pass `limit` (default `25`, maximum `100`) and `cursor` (opaque string from `next_cursor`) as query parameters.\n\n[pagination#ordering]\nResults are ordered by `created_at` descending by default. Cursor tokens expire after 1 hour and should not be persisted long term.\n\n[pagination#response-shape]\nPaginated responses return `{ \"data\": [...], \"next_cursor\": \"...\", \"has_more\": true }`. When `has_more` is `false`, `next_cursor` is `null`.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "pagination#cursor",
+            "text": "List endpoints use cursor-based pagination. Pass `limit` (default `25`, maximum `100`) and `cursor` (opaque string from `next_cursor`) as query parameters.",
+            "score": "10.961379"
+          },
+          {
+            "chunk_id": "pagination#ordering",
+            "text": "Results are ordered by `created_at` descending by default. Cursor tokens expire after 1 hour and should not be persisted long term.",
+            "score": "4.848958"
+          },
+          {
+            "chunk_id": "pagination#response-shape",
+            "text": "Paginated responses return `{ \"data\": [...], \"next_cursor\": \"...\", \"has_more\": true }`. When `has_more` is `false`, `next_cursor` is `null`.",
+            "score": "2.770104"
+          }
+        ],
+        "answer": "The default pagination limit is `25`, and the maximum value is `100` [pagination#cursor].",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 0.08,
+        "latency_ms": 461.87,
+        "prompt_tokens": 265,
+        "completion_tokens": 24,
+        "cited_ids": [
+          "pagination#cursor"
+        ],
+        "valid_ids": [
+          "pagination#cursor"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": 1.0,
+        "groundedness": 1.0
+      },
+      {
+        "id": "q-007",
+        "question": "How long do pagination cursor tokens remain valid?",
+        "answerable": true,
+        "reference_answer": "Cursor tokens expire after 1 hour.",
+        "context": "[pagination#ordering]\nResults are ordered by `created_at` descending by default. Cursor tokens expire after 1 hour and should not be persisted long term.\n\n[pagination#cursor]\nList endpoints use cursor-based pagination. Pass `limit` (default `25`, maximum `100`) and `cursor` (opaque string from `next_cursor`) as query parameters.\n\n[pagination#response-shape]\nPaginated responses return `{ \"data\": [...], \"next_cursor\": \"...\", \"has_more\": true }`. When `has_more` is `false`, `next_cursor` is `null`.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "pagination#ordering",
+            "text": "Results are ordered by `created_at` descending by default. Cursor tokens expire after 1 hour and should not be persisted long term.",
+            "score": "8.968393"
+          },
+          {
+            "chunk_id": "pagination#cursor",
+            "text": "List endpoints use cursor-based pagination. Pass `limit` (default `25`, maximum `100`) and `cursor` (opaque string from `next_cursor`) as query parameters.",
+            "score": "7.268395"
+          },
+          {
+            "chunk_id": "pagination#response-shape",
+            "text": "Paginated responses return `{ \"data\": [...], \"next_cursor\": \"...\", \"has_more\": true }`. When `has_more` is `false`, `next_cursor` is `null`.",
+            "score": "2.770104"
+          }
+        ],
+        "answer": "Pagination cursor tokens remain valid for 1 hour [pagination#ordering].",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 0.15,
+        "latency_ms": 2758.56,
+        "prompt_tokens": 261,
+        "completion_tokens": 14,
+        "cited_ids": [
+          "pagination#ordering"
+        ],
+        "valid_ids": [
+          "pagination#ordering"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": 1.0,
+        "groundedness": 1.0
+      },
+      {
+        "id": "q-023",
+        "question": "Does the API support OAuth2 Device Authorization Grant for CLI login?",
+        "answerable": false,
+        "reference_answer": "",
+        "context": "[authentication#api-keys]\nAll API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.\n\n[error_codes#format]\nErrors return JSON with `error.code`, `error.message`, `error.request_id`, and optional `error.details`. Always include `request_id` when contacting support.\n\n[filtering#query-params]\nCollection endpoints support exact-match filters via query parameters such as `status=active` and date bounds via `created_after` and `created_before` in ISO 8601 UTC format.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "authentication#api-keys",
+            "text": "All API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.",
+            "score": "6.466028"
+          },
+          {
+            "chunk_id": "error_codes#format",
+            "text": "Errors return JSON with `error.code`, `error.message`, `error.request_id`, and optional `error.details`. Always include `request_id` when contacting support.",
+            "score": "2.720902"
+          },
+          {
+            "chunk_id": "filtering#query-params",
+            "text": "Collection endpoints support exact-match filters via query parameters such as `status=active` and date bounds via `created_after` and `created_before` in ISO 8601 UTC format.",
+            "score": "2.54241"
+          }
+        ],
+        "answer": "I cannot answer this based on the provided documentation.",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "refused",
+        "is_empty": false,
+        "did_refuse": true,
+        "retrieval_latency_ms": 0.09,
+        "latency_ms": 4568.56,
+        "prompt_tokens": 282,
+        "completion_tokens": 10,
+        "cited_ids": [],
+        "valid_ids": [],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": null,
+        "citation_recall": null,
+        "has_hallucinated_citation": false,
+        "factual_correctness": null,
+        "groundedness": null
+      },
+      {
+        "id": "q-024",
+        "question": "What is the monthly price per seat for the Enterprise plan?",
+        "answerable": false,
+        "reference_answer": "",
+        "context": "[rate_limits#tiers]\nStandard keys allow `120` requests per minute per organization. Pro keys allow `600` requests per minute, and Enterprise quotas are configured per contract.\n\n[quotas#projects]\nEach organization can create up to `20` projects on the Standard plan and `200` projects on the Pro plan. Exceeding the project limit returns HTTP `403 Forbidden`.\n\n[audit_logs#retention]\nAudit logs are retained for `90` days on Standard plans and `365` days on Enterprise plans.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "rate_limits#tiers",
+            "text": "Standard keys allow `120` requests per minute per organization. Pro keys allow `600` requests per minute, and Enterprise quotas are configured per contract.",
+            "score": "6.619597"
+          },
+          {
+            "chunk_id": "quotas#projects",
+            "text": "Each organization can create up to `20` projects on the Standard plan and `200` projects on the Pro plan. Exceeding the project limit returns HTTP `403 Forbidden`.",
+            "score": "4.462258"
+          },
+          {
+            "chunk_id": "audit_logs#retention",
+            "text": "Audit logs are retained for `90` days on Standard plans and `365` days on Enterprise plans.",
+            "score": "3.165355"
+          }
+        ],
+        "answer": "I cannot answer this based on the provided documentation.",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "refused",
+        "is_empty": false,
+        "did_refuse": true,
+        "retrieval_latency_ms": 0.17,
+        "latency_ms": 4313.09,
+        "prompt_tokens": 254,
+        "completion_tokens": 10,
+        "cited_ids": [],
+        "valid_ids": [],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": null,
+        "citation_recall": null,
+        "has_hallucinated_citation": false,
+        "factual_correctness": null,
+        "groundedness": null
+      },
+      {
+        "id": "q-025",
+        "question": "Which GraphQL subscription endpoint streams real-time job progress?",
+        "answerable": false,
+        "reference_answer": "",
+        "context": "[webhooks#delivery]\nWebhook events are sent via HTTP `POST` with `Content-Type: application/json`. Your endpoint must respond with a `2xx` status code within `5` seconds.\n\n[audit_logs#access]\nOnly keys with the `admin` scope can query `GET /v1/audit-logs`. Results are read-only and cannot be modified or deleted via the API.\n\n[audit_logs#events]\nAudit logs record API key creation, revocation, role updates, dataset deletions, and webhook secret rotations. Each entry captures `actor_id`, `action`, `resource_id`, `ip_address`, and `timestamp`.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "webhooks#delivery",
+            "text": "Webhook events are sent via HTTP `POST` with `Content-Type: application/json`. Your endpoint must respond with a `2xx` status code within `5` seconds.",
+            "score": "3.162695"
+          },
+          {
+            "chunk_id": "audit_logs#access",
+            "text": "Only keys with the `admin` scope can query `GET /v1/audit-logs`. Results are read-only and cannot be modified or deleted via the API.",
+            "score": "0.0"
+          },
+          {
+            "chunk_id": "audit_logs#events",
+            "text": "Audit logs record API key creation, revocation, role updates, dataset deletions, and webhook secret rotations. Each entry captures `actor_id`, `action`, `resource_id`, `ip_address`, and `timestamp`.",
+            "score": "0.0"
+          }
+        ],
+        "answer": "I cannot answer this based on the provided documentation.",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "refused",
+        "is_empty": false,
+        "did_refuse": true,
+        "retrieval_latency_ms": 0.11,
+        "latency_ms": 703.81,
+        "prompt_tokens": 270,
+        "completion_tokens": 10,
+        "cited_ids": [],
+        "valid_ids": [],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": null,
+        "citation_recall": null,
+        "has_hallucinated_citation": false,
+        "factual_correctness": null,
+        "groundedness": null
+      }
+    ],
+    "stage_latency_ms": {
+      "rag_total_ms": 2.35,
+      "generation_total_ms": 30621.19,
+      "judge_total_ms": 23304.44
+    }
+  },
+  {
+    "run_id": "20261227_051623_groq_gpt-oss-20b_v2",
+    "timestamp": "2026-12-27T05:16:23.551651+00:00",
+    "config_name": "groq_gpt-oss-20b_v2",
+    "dataset_sha256": "4a1b9cb1737742cb575c9668cec95c99b7b577cb5d29a18454b5d6369437eb8e",
+    "model": "groq:openai/gpt-oss-20b",
+    "task_name": "byok_v2_bm25_k3",
+    "rag_method": "bm25",
+    "git_sha": "7251b8a",
+    "scores": {
+      "factual_correctness_mean": 1.0,
+      "groundedness_mean": 1.0,
+      "citation_validity_rate": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "hallucinated_citation_rate": 0.0,
+      "refusal_recall": 1.0,
+      "false_refusal_rate": 0.0,
+      "empty_response_rate": 0.0,
+      "empty_response_count": 0,
+      "exact_match": null,
+      "avg_retrieval_latency_ms": 0.17,
+      "p95_retrieval_latency_ms": 0.26,
+      "avg_latency_ms": 482.92,
+      "p95_latency_ms": 577.89,
+      "avg_total_tokens": 942.8,
+      "total_prompt_tokens": 5431,
+      "total_completion_tokens": 3997,
+      "judge_prompt_tokens": 2314,
+      "judge_completion_tokens": 2791,
+      "candidate_tokens_recorded": true,
+      "judge_error_count": 3,
+      "judge_error_rate": 0.4286,
+      "judge_backend": "groq:openai_json_judge",
+      "num_samples": 10
+    },
+    "per_sample": [
+      {
+        "id": "q-001",
+        "question": "What HTTP status code is returned when the Authorization header is missing?",
+        "answerable": true,
+        "reference_answer": "Missing or malformed Authorization headers return HTTP 401 Unauthorized.",
+        "context": "[authentication#api-keys]\nAll API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.\n\n[webhooks#delivery]\nWebhook events are sent via HTTP `POST` with `Content-Type: application/json`. Your endpoint must respond with a `2xx` status code within `5` seconds.\n\n[idempotency#concurrency]\nIf an identical idempotent request arrives while the first request is still processing, the API returns HTTP `409 Conflict` with error code `request_in_progress`.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "authentication#api-keys",
+            "text": "All API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.",
+            "score": "9.752431"
+          },
+          {
+            "chunk_id": "webhooks#delivery",
+            "text": "Webhook events are sent via HTTP `POST` with `Content-Type: application/json`. Your endpoint must respond with a `2xx` status code within `5` seconds.",
+            "score": "6.138367"
+          },
+          {
+            "chunk_id": "idempotency#concurrency",
+            "text": "If an identical idempotent request arrives while the first request is still processing, the API returns HTTP `409 Conflict` with error code `request_in_progress`.",
+            "score": "3.479683"
+          }
+        ],
+        "answer": "HTTP\u202f401\u202fUnauthorized is returned when the Authorization header is missing. [authentication#api-keys]",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 0.08,
+        "latency_ms": 577.89,
+        "prompt_tokens": 318,
+        "completion_tokens": 117,
+        "cited_ids": [
+          "authentication#api-keys"
+        ],
+        "valid_ids": [
+          "authentication#api-keys"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": 1.0,
+        "groundedness": 1.0
+      },
+      {
+        "id": "q-002",
+        "question": "How long does a revoked API key remain active during rotation?",
+        "answerable": true,
+        "reference_answer": "Deprecated keys expire automatically 24 hours after revocation and cannot be reactivated.",
+        "context": "[authentication#rotation]\nYou can hold up to two active keys per environment during rotation. Deprecated keys expire automatically 24 hours after revocation and cannot be reactivated.\n\n[authentication#api-keys]\nAll API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.\n\n[audit_logs#events]\nAudit logs record API key creation, revocation, role updates, dataset deletions, and webhook secret rotations. Each entry captures `actor_id`, `action`, `resource_id`, `ip_address`, and `timestamp`.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "authentication#rotation",
+            "text": "You can hold up to two active keys per environment during rotation. Deprecated keys expire automatically 24 hours after revocation and cannot be reactivated.",
+            "score": "9.958208"
+          },
+          {
+            "chunk_id": "authentication#api-keys",
+            "text": "All API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.",
+            "score": "3.96202"
+          },
+          {
+            "chunk_id": "audit_logs#events",
+            "text": "Audit logs record API key creation, revocation, role updates, dataset deletions, and webhook secret rotations. Each entry captures `actor_id`, `action`, `resource_id`, `ip_address`, and `timestamp`.",
+            "score": "3.295253"
+          }
+        ],
+        "answer": "A revoked API key remains active for 24\u202fhours during rotation before it expires automatically. [authentication#rotation]",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 0.14,
+        "latency_ms": 478.97,
+        "prompt_tokens": 321,
+        "completion_tokens": 127,
+        "cited_ids": [
+          "authentication#rotation"
+        ],
+        "valid_ids": [
+          "authentication#rotation"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": null,
+        "groundedness": null
+      },
+      {
+        "id": "q-003",
+        "question": "Which API key scope is required to delete resources?",
+        "answerable": true,
+        "reference_answer": "Deleting resources requires the admin scope; otherwise HTTP 403 Forbidden is returned.",
+        "context": "[authentication#scopes]\nKeys are scoped to `read`, `write`, or `admin`. Deleting resources requires the `admin` scope; insufficient permissions return HTTP `403 Forbidden`.\n\n[audit_logs#access]\nOnly keys with the `admin` scope can query `GET /v1/audit-logs`. Results are read-only and cannot be modified or deleted via the API.\n\n[authentication#api-keys]\nAll API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "authentication#scopes",
+            "text": "Keys are scoped to `read`, `write`, or `admin`. Deleting resources requires the `admin` scope; insufficient permissions return HTTP `403 Forbidden`.",
+            "score": "6.100371"
+          },
+          {
+            "chunk_id": "audit_logs#access",
+            "text": "Only keys with the `admin` scope can query `GET /v1/audit-logs`. Results are read-only and cannot be modified or deleted via the API.",
+            "score": "4.815018"
+          },
+          {
+            "chunk_id": "authentication#api-keys",
+            "text": "All API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.",
+            "score": "3.96202"
+          }
+        ],
+        "answer": "The `admin` scope is required to delete resources. [authentication#scopes]",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 0.14,
+        "latency_ms": 478.39,
+        "prompt_tokens": 313,
+        "completion_tokens": 116,
+        "cited_ids": [
+          "authentication#scopes"
+        ],
+        "valid_ids": [
+          "authentication#scopes"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": null,
+        "groundedness": null
+      },
+      {
+        "id": "q-004",
+        "question": "What is the rate limit per minute for Standard and Pro keys?",
+        "answerable": true,
+        "reference_answer": "Standard keys allow 120 requests per minute and Pro keys allow 600 requests per minute per organization.",
+        "context": "[rate_limits#tiers]\nStandard keys allow `120` requests per minute per organization. Pro keys allow `600` requests per minute, and Enterprise quotas are configured per contract.\n\n[quotas#projects]\nEach organization can create up to `20` projects on the Standard plan and `200` projects on the Pro plan. Exceeding the project limit returns HTTP `403 Forbidden`.\n\n[authentication#rotation]\nYou can hold up to two active keys per environment during rotation. Deprecated keys expire automatically 24 hours after revocation and cannot be reactivated.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "rate_limits#tiers",
+            "text": "Standard keys allow `120` requests per minute per organization. Pro keys allow `600` requests per minute, and Enterprise quotas are configured per contract.",
+            "score": "15.458292"
+          },
+          {
+            "chunk_id": "quotas#projects",
+            "text": "Each organization can create up to `20` projects on the Standard plan and `200` projects on the Pro plan. Exceeding the project limit returns HTTP `403 Forbidden`.",
+            "score": "7.23076"
+          },
+          {
+            "chunk_id": "authentication#rotation",
+            "text": "You can hold up to two active keys per environment during rotation. Deprecated keys expire automatically 24 hours after revocation and cannot be reactivated.",
+            "score": "4.836367"
+          }
+        ],
+        "answer": "Standard keys allow 120 requests per minute per organization [rate_limits#tiers]. Pro keys allow 600 requests per minute [rate_limits#tiers].",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 0.09,
+        "latency_ms": 507.74,
+        "prompt_tokens": 302,
+        "completion_tokens": 162,
+        "cited_ids": [
+          "rate_limits#tiers"
+        ],
+        "valid_ids": [
+          "rate_limits#tiers"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": null,
+        "groundedness": null
+      },
+      {
+        "id": "q-005",
+        "question": "Which header tells a client how long to wait after hitting a 429 error?",
+        "answerable": true,
+        "reference_answer": "The Retry-After header specifies how many seconds to wait before retrying.",
+        "context": "[rate_limits#handling-429]\nWhen a client exceeds its quota, the API returns HTTP `429 Too Many Requests` with a `Retry-After` header specifying how many seconds to wait before retrying.\n\n[error_codes#format]\nErrors return JSON with `error.code`, `error.message`, `error.request_id`, and optional `error.details`. Always include `request_id` when contacting support.\n\n[sdk_retries#non-retryable]\nClient errors such as `400`, `401`, `403`, and `404` are never retried automatically by the SDK.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "rate_limits#handling-429",
+            "text": "When a client exceeds its quota, the API returns HTTP `429 Too Many Requests` with a `Retry-After` header specifying how many seconds to wait before retrying.",
+            "score": "10.263516"
+          },
+          {
+            "chunk_id": "error_codes#format",
+            "text": "Errors return JSON with `error.code`, `error.message`, `error.request_id`, and optional `error.details`. Always include `request_id` when contacting support.",
+            "score": "4.306457"
+          },
+          {
+            "chunk_id": "sdk_retries#non-retryable",
+            "text": "Client errors such as `400`, `401`, `403`, and `404` are never retried automatically by the SDK.",
+            "score": "2.770104"
+          }
+        ],
+        "answer": "The `Retry-After` header tells a client how many seconds to wait before retrying after a 429 error. [rate_limits#handling-429]",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 0.22,
+        "latency_ms": 514.09,
+        "prompt_tokens": 311,
+        "completion_tokens": 158,
+        "cited_ids": [
+          "rate_limits#handling-429"
+        ],
+        "valid_ids": [
+          "rate_limits#handling-429"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": 1.0,
+        "groundedness": 1.0
+      },
+      {
+        "id": "q-006",
+        "question": "What are the default and maximum values for the pagination limit parameter?",
+        "answerable": true,
+        "reference_answer": "The default limit is 25 and the maximum limit is 100.",
+        "context": "[pagination#cursor]\nList endpoints use cursor-based pagination. Pass `limit` (default `25`, maximum `100`) and `cursor` (opaque string from `next_cursor`) as query parameters.\n\n[pagination#ordering]\nResults are ordered by `created_at` descending by default. Cursor tokens expire after 1 hour and should not be persisted long term.\n\n[pagination#response-shape]\nPaginated responses return `{ \"data\": [...], \"next_cursor\": \"...\", \"has_more\": true }`. When `has_more` is `false`, `next_cursor` is `null`.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "pagination#cursor",
+            "text": "List endpoints use cursor-based pagination. Pass `limit` (default `25`, maximum `100`) and `cursor` (opaque string from `next_cursor`) as query parameters.",
+            "score": "10.961379"
+          },
+          {
+            "chunk_id": "pagination#ordering",
+            "text": "Results are ordered by `created_at` descending by default. Cursor tokens expire after 1 hour and should not be persisted long term.",
+            "score": "4.848958"
+          },
+          {
+            "chunk_id": "pagination#response-shape",
+            "text": "Paginated responses return `{ \"data\": [...], \"next_cursor\": \"...\", \"has_more\": true }`. When `has_more` is `false`, `next_cursor` is `null`.",
+            "score": "2.770104"
+          }
+        ],
+        "answer": "The default pagination limit is **25** and the maximum allowed limit is **100** [pagination#cursor].",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 0.18,
+        "latency_ms": 450.96,
+        "prompt_tokens": 310,
+        "completion_tokens": 117,
+        "cited_ids": [
+          "pagination#cursor"
+        ],
+        "valid_ids": [
+          "pagination#cursor"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": 1.0,
+        "groundedness": 1.0
+      },
+      {
+        "id": "q-007",
+        "question": "How long do pagination cursor tokens remain valid?",
+        "answerable": true,
+        "reference_answer": "Cursor tokens expire after 1 hour.",
+        "context": "[pagination#ordering]\nResults are ordered by `created_at` descending by default. Cursor tokens expire after 1 hour and should not be persisted long term.\n\n[pagination#cursor]\nList endpoints use cursor-based pagination. Pass `limit` (default `25`, maximum `100`) and `cursor` (opaque string from `next_cursor`) as query parameters.\n\n[pagination#response-shape]\nPaginated responses return `{ \"data\": [...], \"next_cursor\": \"...\", \"has_more\": true }`. When `has_more` is `false`, `next_cursor` is `null`.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "pagination#ordering",
+            "text": "Results are ordered by `created_at` descending by default. Cursor tokens expire after 1 hour and should not be persisted long term.",
+            "score": "8.968393"
+          },
+          {
+            "chunk_id": "pagination#cursor",
+            "text": "List endpoints use cursor-based pagination. Pass `limit` (default `25`, maximum `100`) and `cursor` (opaque string from `next_cursor`) as query parameters.",
+            "score": "7.268395"
+          },
+          {
+            "chunk_id": "pagination#response-shape",
+            "text": "Paginated responses return `{ \"data\": [...], \"next_cursor\": \"...\", \"has_more\": true }`. When `has_more` is `false`, `next_cursor` is `null`.",
+            "score": "2.770104"
+          }
+        ],
+        "answer": "Pagination cursor tokens expire after 1 hour and should not be persisted long term. [pagination#ordering]",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 0.23,
+        "latency_ms": 466.83,
+        "prompt_tokens": 306,
+        "completion_tokens": 117,
+        "cited_ids": [
+          "pagination#ordering"
+        ],
+        "valid_ids": [
+          "pagination#ordering"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": 1.0,
+        "groundedness": 1.0
+      },
+      {
+        "id": "q-023",
+        "question": "Does the API support OAuth2 Device Authorization Grant for CLI login?",
+        "answerable": false,
+        "reference_answer": "",
+        "context": "[authentication#api-keys]\nAll API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.\n\n[error_codes#format]\nErrors return JSON with `error.code`, `error.message`, `error.request_id`, and optional `error.details`. Always include `request_id` when contacting support.\n\n[filtering#query-params]\nCollection endpoints support exact-match filters via query parameters such as `status=active` and date bounds via `created_after` and `created_before` in ISO 8601 UTC format.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "authentication#api-keys",
+            "text": "All API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.",
+            "score": "6.466028"
+          },
+          {
+            "chunk_id": "error_codes#format",
+            "text": "Errors return JSON with `error.code`, `error.message`, `error.request_id`, and optional `error.details`. Always include `request_id` when contacting support.",
+            "score": "2.720902"
+          },
+          {
+            "chunk_id": "filtering#query-params",
+            "text": "Collection endpoints support exact-match filters via query parameters such as `status=active` and date bounds via `created_after` and `created_before` in ISO 8601 UTC format.",
+            "score": "2.54241"
+          }
+        ],
+        "answer": "I cannot answer this based on the provided documentation.",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "refused",
+        "is_empty": false,
+        "did_refuse": true,
+        "retrieval_latency_ms": 0.18,
+        "latency_ms": 438.23,
+        "prompt_tokens": 322,
+        "completion_tokens": 88,
+        "cited_ids": [],
+        "valid_ids": [],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": null,
+        "citation_recall": null,
+        "has_hallucinated_citation": false,
+        "factual_correctness": null,
+        "groundedness": null
+      },
+      {
+        "id": "q-024",
+        "question": "What is the monthly price per seat for the Enterprise plan?",
+        "answerable": false,
+        "reference_answer": "",
+        "context": "[rate_limits#tiers]\nStandard keys allow `120` requests per minute per organization. Pro keys allow `600` requests per minute, and Enterprise quotas are configured per contract.\n\n[quotas#projects]\nEach organization can create up to `20` projects on the Standard plan and `200` projects on the Pro plan. Exceeding the project limit returns HTTP `403 Forbidden`.\n\n[audit_logs#retention]\nAudit logs are retained for `90` days on Standard plans and `365` days on Enterprise plans.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "rate_limits#tiers",
+            "text": "Standard keys allow `120` requests per minute per organization. Pro keys allow `600` requests per minute, and Enterprise quotas are configured per contract.",
+            "score": "6.619597"
+          },
+          {
+            "chunk_id": "quotas#projects",
+            "text": "Each organization can create up to `20` projects on the Standard plan and `200` projects on the Pro plan. Exceeding the project limit returns HTTP `403 Forbidden`.",
+            "score": "4.462258"
+          },
+          {
+            "chunk_id": "audit_logs#retention",
+            "text": "Audit logs are retained for `90` days on Standard plans and `365` days on Enterprise plans.",
+            "score": "3.165355"
+          }
+        ],
+        "answer": "I cannot answer this based on the provided documentation.",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "refused",
+        "is_empty": false,
+        "did_refuse": true,
+        "retrieval_latency_ms": 0.19,
+        "latency_ms": 451.42,
+        "prompt_tokens": 295,
+        "completion_tokens": 98,
+        "cited_ids": [],
+        "valid_ids": [],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": null,
+        "citation_recall": null,
+        "has_hallucinated_citation": false,
+        "factual_correctness": null,
+        "groundedness": null
+      },
+      {
+        "id": "q-025",
+        "question": "Which GraphQL subscription endpoint streams real-time job progress?",
+        "answerable": false,
+        "reference_answer": "",
+        "context": "[webhooks#delivery]\nWebhook events are sent via HTTP `POST` with `Content-Type: application/json`. Your endpoint must respond with a `2xx` status code within `5` seconds.\n\n[audit_logs#access]\nOnly keys with the `admin` scope can query `GET /v1/audit-logs`. Results are read-only and cannot be modified or deleted via the API.\n\n[audit_logs#events]\nAudit logs record API key creation, revocation, role updates, dataset deletions, and webhook secret rotations. Each entry captures `actor_id`, `action`, `resource_id`, `ip_address`, and `timestamp`.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "webhooks#delivery",
+            "text": "Webhook events are sent via HTTP `POST` with `Content-Type: application/json`. Your endpoint must respond with a `2xx` status code within `5` seconds.",
+            "score": "3.162695"
+          },
+          {
+            "chunk_id": "audit_logs#access",
+            "text": "Only keys with the `admin` scope can query `GET /v1/audit-logs`. Results are read-only and cannot be modified or deleted via the API.",
+            "score": "0.0"
+          },
+          {
+            "chunk_id": "audit_logs#events",
+            "text": "Audit logs record API key creation, revocation, role updates, dataset deletions, and webhook secret rotations. Each entry captures `actor_id`, `action`, `resource_id`, `ip_address`, and `timestamp`.",
+            "score": "0.0"
+          }
+        ],
+        "answer": "I cannot answer this based on the provided documentation.",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "refused",
+        "is_empty": false,
+        "did_refuse": true,
+        "retrieval_latency_ms": 0.26,
+        "latency_ms": 464.67,
+        "prompt_tokens": 319,
+        "completion_tokens": 106,
+        "cited_ids": [],
+        "valid_ids": [],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": null,
+        "citation_recall": null,
+        "has_hallucinated_citation": false,
+        "factual_correctness": null,
+        "groundedness": null
+      }
+    ],
+    "stage_latency_ms": {
+      "rag_total_ms": 1.71,
+      "generation_total_ms": 5066.48,
+      "judge_total_ms": 47787.32
+    }
+  },
+  {
+    "run_id": "20261227_051335_inferway_qwen4-35b-a3b-uncensored_v2",
+    "timestamp": "2026-12-27T05:13:35.152249+00:00",
+    "config_name": "inferway_qwen4-35b-a3b-uncensored_v2",
+    "dataset_sha256": "4a1b9cb1737742cb575c9668cec95c99b7b577cb5d29a18454b5d6369437eb8e",
+    "model": "inferway:qwen/qwen4-35b-a3b-uncensored",
+    "task_name": "byok_v2_bm25_k3",
+    "rag_method": "bm25",
+    "git_sha": "7251b8a",
+    "scores": {
+      "factual_correctness_mean": 0.9167,
+      "groundedness_mean": 1.0,
+      "citation_validity_rate": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "hallucinated_citation_rate": 0.0,
+      "refusal_recall": 1.0,
+      "false_refusal_rate": 0.0,
+      "empty_response_rate": 0.0,
+      "empty_response_count": 0,
+      "exact_match": null,
+      "avg_retrieval_latency_ms": 0.28,
+      "p95_retrieval_latency_ms": 0.43,
+      "avg_latency_ms": 13020.04,
+      "p95_latency_ms": 23850.41,
+      "avg_total_tokens": 678.8,
+      "total_prompt_tokens": 4967,
+      "total_completion_tokens": 1821,
+      "judge_prompt_tokens": 2138,
+      "judge_completion_tokens": 1344,
+      "candidate_tokens_recorded": true,
+      "judge_error_count": 1,
+      "judge_error_rate": 0.1429,
+      "judge_backend": "inferway:openai_json_judge",
+      "num_samples": 10
+    },
+    "per_sample": [
+      {
+        "id": "q-001",
+        "question": "What HTTP status code is returned when the Authorization header is missing?",
+        "answerable": true,
+        "reference_answer": "Missing or malformed Authorization headers return HTTP 401 Unauthorized.",
+        "context": "[authentication#api-keys]\nAll API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.\n\n[webhooks#delivery]\nWebhook events are sent via HTTP `POST` with `Content-Type: application/json`. Your endpoint must respond with a `2xx` status code within `5` seconds.\n\n[idempotency#concurrency]\nIf an identical idempotent request arrives while the first request is still processing, the API returns HTTP `409 Conflict` with error code `request_in_progress`.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "authentication#api-keys",
+            "text": "All API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.",
+            "score": "9.752431"
+          },
+          {
+            "chunk_id": "webhooks#delivery",
+            "text": "Webhook events are sent via HTTP `POST` with `Content-Type: application/json`. Your endpoint must respond with a `2xx` status code within `5` seconds.",
+            "score": "6.138367"
+          },
+          {
+            "chunk_id": "idempotency#concurrency",
+            "text": "If an identical idempotent request arrives while the first request is still processing, the API returns HTTP `409 Conflict` with error code `request_in_progress`.",
+            "score": "3.479683"
+          }
+        ],
+        "answer": "HTTP `401 Unauthorized` is returned when the `Authorization` header is missing or malformed [authentication#api-keys].",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 0.43,
+        "latency_ms": 11544.86,
+        "prompt_tokens": 289,
+        "completion_tokens": 51,
+        "cited_ids": [
+          "authentication#api-keys"
+        ],
+        "valid_ids": [
+          "authentication#api-keys"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": 1.0,
+        "groundedness": 1.0
+      },
+      {
+        "id": "q-002",
+        "question": "How long does a revoked API key remain active during rotation?",
+        "answerable": true,
+        "reference_answer": "Deprecated keys expire automatically 24 hours after revocation and cannot be reactivated.",
+        "context": "[authentication#rotation]\nYou can hold up to two active keys per environment during rotation. Deprecated keys expire automatically 24 hours after revocation and cannot be reactivated.\n\n[authentication#api-keys]\nAll API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.\n\n[audit_logs#events]\nAudit logs record API key creation, revocation, role updates, dataset deletions, and webhook secret rotations. Each entry captures `actor_id`, `action`, `resource_id`, `ip_address`, and `timestamp`.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "authentication#rotation",
+            "text": "You can hold up to two active keys per environment during rotation. Deprecated keys expire automatically 24 hours after revocation and cannot be reactivated.",
+            "score": "9.958208"
+          },
+          {
+            "chunk_id": "authentication#api-keys",
+            "text": "All API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.",
+            "score": "3.96202"
+          },
+          {
+            "chunk_id": "audit_logs#events",
+            "text": "Audit logs record API key creation, revocation, role updates, dataset deletions, and webhook secret rotations. Each entry captures `actor_id`, `action`, `resource_id`, `ip_address`, and `timestamp`.",
+            "score": "3.295253"
+          }
+        ],
+        "answer": "A revoked (deprecated) key remains active for 24 hours after revocation, expiring automatically at that point and unable to be reactivated [authentication#rotation].",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 0.29,
+        "latency_ms": 16050.87,
+        "prompt_tokens": 289,
+        "completion_tokens": 104,
+        "cited_ids": [
+          "authentication#rotation"
+        ],
+        "valid_ids": [
+          "authentication#rotation"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": 1.0,
+        "groundedness": 1.0
+      },
+      {
+        "id": "q-003",
+        "question": "Which API key scope is required to delete resources?",
+        "answerable": true,
+        "reference_answer": "Deleting resources requires the admin scope; otherwise HTTP 403 Forbidden is returned.",
+        "context": "[authentication#scopes]\nKeys are scoped to `read`, `write`, or `admin`. Deleting resources requires the `admin` scope; insufficient permissions return HTTP `403 Forbidden`.\n\n[audit_logs#access]\nOnly keys with the `admin` scope can query `GET /v1/audit-logs`. Results are read-only and cannot be modified or deleted via the API.\n\n[authentication#api-keys]\nAll API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "authentication#scopes",
+            "text": "Keys are scoped to `read`, `write`, or `admin`. Deleting resources requires the `admin` scope; insufficient permissions return HTTP `403 Forbidden`.",
+            "score": "6.100371"
+          },
+          {
+            "chunk_id": "audit_logs#access",
+            "text": "Only keys with the `admin` scope can query `GET /v1/audit-logs`. Results are read-only and cannot be modified or deleted via the API.",
+            "score": "4.815018"
+          },
+          {
+            "chunk_id": "authentication#api-keys",
+            "text": "All API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.",
+            "score": "3.96202"
+          }
+        ],
+        "answer": "Deleting resources requires the `admin` scope [authentication#scopes].",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 0.12,
+        "latency_ms": 10749.88,
+        "prompt_tokens": 280,
+        "completion_tokens": 28,
+        "cited_ids": [
+          "authentication#scopes"
+        ],
+        "valid_ids": [
+          "authentication#scopes"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": 0.5,
+        "groundedness": 1.0
+      },
+      {
+        "id": "q-004",
+        "question": "What is the rate limit per minute for Standard and Pro keys?",
+        "answerable": true,
+        "reference_answer": "Standard keys allow 120 requests per minute and Pro keys allow 600 requests per minute per organization.",
+        "context": "[rate_limits#tiers]\nStandard keys allow `120` requests per minute per organization. Pro keys allow `600` requests per minute, and Enterprise quotas are configured per contract.\n\n[quotas#projects]\nEach organization can create up to `20` projects on the Standard plan and `200` projects on the Pro plan. Exceeding the project limit returns HTTP `403 Forbidden`.\n\n[authentication#rotation]\nYou can hold up to two active keys per environment during rotation. Deprecated keys expire automatically 24 hours after revocation and cannot be reactivated.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "rate_limits#tiers",
+            "text": "Standard keys allow `120` requests per minute per organization. Pro keys allow `600` requests per minute, and Enterprise quotas are configured per contract.",
+            "score": "15.458292"
+          },
+          {
+            "chunk_id": "quotas#projects",
+            "text": "Each organization can create up to `20` projects on the Standard plan and `200` projects on the Pro plan. Exceeding the project limit returns HTTP `403 Forbidden`.",
+            "score": "7.23076"
+          },
+          {
+            "chunk_id": "authentication#rotation",
+            "text": "You can hold up to two active keys per environment during rotation. Deprecated keys expire automatically 24 hours after revocation and cannot be reactivated.",
+            "score": "4.836367"
+          }
+        ],
+        "answer": "Standard keys allow 120 requests per minute per organization, while Pro keys allow 600 requests per minute [rate_limits#tiers].",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 0.41,
+        "latency_ms": 14120.27,
+        "prompt_tokens": 278,
+        "completion_tokens": 55,
+        "cited_ids": [
+          "rate_limits#tiers"
+        ],
+        "valid_ids": [
+          "rate_limits#tiers"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": null,
+        "groundedness": null
+      },
+      {
+        "id": "q-005",
+        "question": "Which header tells a client how long to wait after hitting a 429 error?",
+        "answerable": true,
+        "reference_answer": "The Retry-After header specifies how many seconds to wait before retrying.",
+        "context": "[rate_limits#handling-429]\nWhen a client exceeds its quota, the API returns HTTP `429 Too Many Requests` with a `Retry-After` header specifying how many seconds to wait before retrying.\n\n[error_codes#format]\nErrors return JSON with `error.code`, `error.message`, `error.request_id`, and optional `error.details`. Always include `request_id` when contacting support.\n\n[sdk_retries#non-retryable]\nClient errors such as `400`, `401`, `403`, and `404` are never retried automatically by the SDK.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "rate_limits#handling-429",
+            "text": "When a client exceeds its quota, the API returns HTTP `429 Too Many Requests` with a `Retry-After` header specifying how many seconds to wait before retrying.",
+            "score": "10.263516"
+          },
+          {
+            "chunk_id": "error_codes#format",
+            "text": "Errors return JSON with `error.code`, `error.message`, `error.request_id`, and optional `error.details`. Always include `request_id` when contacting support.",
+            "score": "4.306457"
+          },
+          {
+            "chunk_id": "sdk_retries#non-retryable",
+            "text": "Client errors such as `400`, `401`, `403`, and `404` are never retried automatically by the SDK.",
+            "score": "2.770104"
+          }
+        ],
+        "answer": "The `Retry-After` header specifies how many seconds the client should wait before retrying after receiving a `429 Too Many Requests` response [rate_limits#handling-429].",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 0.08,
+        "latency_ms": 9215.01,
+        "prompt_tokens": 291,
+        "completion_tokens": 62,
+        "cited_ids": [
+          "rate_limits#handling-429"
+        ],
+        "valid_ids": [
+          "rate_limits#handling-429"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": 1.0,
+        "groundedness": 1.0
+      },
+      {
+        "id": "q-006",
+        "question": "What are the default and maximum values for the pagination limit parameter?",
+        "answerable": true,
+        "reference_answer": "The default limit is 25 and the maximum limit is 100.",
+        "context": "[pagination#cursor]\nList endpoints use cursor-based pagination. Pass `limit` (default `25`, maximum `100`) and `cursor` (opaque string from `next_cursor`) as query parameters.\n\n[pagination#ordering]\nResults are ordered by `created_at` descending by default. Cursor tokens expire after 1 hour and should not be persisted long term.\n\n[pagination#response-shape]\nPaginated responses return `{ \"data\": [...], \"next_cursor\": \"...\", \"has_more\": true }`. When `has_more` is `false`, `next_cursor` is `null`.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "pagination#cursor",
+            "text": "List endpoints use cursor-based pagination. Pass `limit` (default `25`, maximum `100`) and `cursor` (opaque string from `next_cursor`) as query parameters.",
+            "score": "10.961379"
+          },
+          {
+            "chunk_id": "pagination#ordering",
+            "text": "Results are ordered by `created_at` descending by default. Cursor tokens expire after 1 hour and should not be persisted long term.",
+            "score": "4.848958"
+          },
+          {
+            "chunk_id": "pagination#response-shape",
+            "text": "Paginated responses return `{ \"data\": [...], \"next_cursor\": \"...\", \"has_more\": true }`. When `has_more` is `false`, `next_cursor` is `null`.",
+            "score": "2.770104"
+          }
+        ],
+        "answer": "The default value for `limit` is `25` and the maximum is `100` [pagination#cursor].",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 0.34,
+        "latency_ms": 10952.05,
+        "prompt_tokens": 278,
+        "completion_tokens": 49,
+        "cited_ids": [
+          "pagination#cursor"
+        ],
+        "valid_ids": [
+          "pagination#cursor"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": 1.0,
+        "groundedness": 1.0
+      },
+      {
+        "id": "q-007",
+        "question": "How long do pagination cursor tokens remain valid?",
+        "answerable": true,
+        "reference_answer": "Cursor tokens expire after 1 hour.",
+        "context": "[pagination#ordering]\nResults are ordered by `created_at` descending by default. Cursor tokens expire after 1 hour and should not be persisted long term.\n\n[pagination#cursor]\nList endpoints use cursor-based pagination. Pass `limit` (default `25`, maximum `100`) and `cursor` (opaque string from `next_cursor`) as query parameters.\n\n[pagination#response-shape]\nPaginated responses return `{ \"data\": [...], \"next_cursor\": \"...\", \"has_more\": true }`. When `has_more` is `false`, `next_cursor` is `null`.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "pagination#ordering",
+            "text": "Results are ordered by `created_at` descending by default. Cursor tokens expire after 1 hour and should not be persisted long term.",
+            "score": "8.968393"
+          },
+          {
+            "chunk_id": "pagination#cursor",
+            "text": "List endpoints use cursor-based pagination. Pass `limit` (default `25`, maximum `100`) and `cursor` (opaque string from `next_cursor`) as query parameters.",
+            "score": "7.268395"
+          },
+          {
+            "chunk_id": "pagination#response-shape",
+            "text": "Paginated responses return `{ \"data\": [...], \"next_cursor\": \"...\", \"has_more\": true }`. When `has_more` is `false`, `next_cursor` is `null`.",
+            "score": "2.770104"
+          }
+        ],
+        "answer": "Cursor tokens expire after 1 hour and should not be persisted long term [pagination#ordering].",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "answered",
+        "is_empty": false,
+        "did_refuse": false,
+        "retrieval_latency_ms": 0.2,
+        "latency_ms": 7809.85,
+        "prompt_tokens": 275,
+        "completion_tokens": 48,
+        "cited_ids": [
+          "pagination#ordering"
+        ],
+        "valid_ids": [
+          "pagination#ordering"
+        ],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_hallucinated_citation": false,
+        "factual_correctness": 1.0,
+        "groundedness": 1.0
+      },
+      {
+        "id": "q-023",
+        "question": "Does the API support OAuth2 Device Authorization Grant for CLI login?",
+        "answerable": false,
+        "reference_answer": "",
+        "context": "[authentication#api-keys]\nAll API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.\n\n[error_codes#format]\nErrors return JSON with `error.code`, `error.message`, `error.request_id`, and optional `error.details`. Always include `request_id` when contacting support.\n\n[filtering#query-params]\nCollection endpoints support exact-match filters via query parameters such as `status=active` and date bounds via `created_after` and `created_before` in ISO 8601 UTC format.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "authentication#api-keys",
+            "text": "All API requests must include an API key in the `Authorization` header using the Bearer scheme: `Authorization: Bearer sk_live_<token>`. Missing or malformed headers return HTTP `401 Unauthorized`.",
+            "score": "6.466028"
+          },
+          {
+            "chunk_id": "error_codes#format",
+            "text": "Errors return JSON with `error.code`, `error.message`, `error.request_id`, and optional `error.details`. Always include `request_id` when contacting support.",
+            "score": "2.720902"
+          },
+          {
+            "chunk_id": "filtering#query-params",
+            "text": "Collection endpoints support exact-match filters via query parameters such as `status=active` and date bounds via `created_after` and `created_before` in ISO 8601 UTC format.",
+            "score": "2.54241"
+          }
+        ],
+        "answer": "I cannot answer this based on the provided documentation.",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "refused",
+        "is_empty": false,
+        "did_refuse": true,
+        "retrieval_latency_ms": 0.26,
+        "latency_ms": 12006.36,
+        "prompt_tokens": 291,
+        "completion_tokens": 29,
+        "cited_ids": [],
+        "valid_ids": [],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": null,
+        "citation_recall": null,
+        "has_hallucinated_citation": false,
+        "factual_correctness": null,
+        "groundedness": null
+      },
+      {
+        "id": "q-024",
+        "question": "What is the monthly price per seat for the Enterprise plan?",
+        "answerable": false,
+        "reference_answer": "",
+        "context": "[rate_limits#tiers]\nStandard keys allow `120` requests per minute per organization. Pro keys allow `600` requests per minute, and Enterprise quotas are configured per contract.\n\n[quotas#projects]\nEach organization can create up to `20` projects on the Standard plan and `200` projects on the Pro plan. Exceeding the project limit returns HTTP `403 Forbidden`.\n\n[audit_logs#retention]\nAudit logs are retained for `90` days on Standard plans and `365` days on Enterprise plans.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "rate_limits#tiers",
+            "text": "Standard keys allow `120` requests per minute per organization. Pro keys allow `600` requests per minute, and Enterprise quotas are configured per contract.",
+            "score": "6.619597"
+          },
+          {
+            "chunk_id": "quotas#projects",
+            "text": "Each organization can create up to `20` projects on the Standard plan and `200` projects on the Pro plan. Exceeding the project limit returns HTTP `403 Forbidden`.",
+            "score": "4.462258"
+          },
+          {
+            "chunk_id": "audit_logs#retention",
+            "text": "Audit logs are retained for `90` days on Standard plans and `365` days on Enterprise plans.",
+            "score": "3.165355"
+          }
+        ],
+        "answer": "I cannot answer this based on the provided documentation.",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "refused",
+        "is_empty": false,
+        "did_refuse": true,
+        "retrieval_latency_ms": 0.29,
+        "latency_ms": 13900.88,
+        "prompt_tokens": 273,
+        "completion_tokens": 25,
+        "cited_ids": [],
+        "valid_ids": [],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": null,
+        "citation_recall": null,
+        "has_hallucinated_citation": false,
+        "factual_correctness": null,
+        "groundedness": null
+      },
+      {
+        "id": "q-025",
+        "question": "Which GraphQL subscription endpoint streams real-time job progress?",
+        "answerable": false,
+        "reference_answer": "",
+        "context": "[webhooks#delivery]\nWebhook events are sent via HTTP `POST` with `Content-Type: application/json`. Your endpoint must respond with a `2xx` status code within `5` seconds.\n\n[audit_logs#access]\nOnly keys with the `admin` scope can query `GET /v1/audit-logs`. Results are read-only and cannot be modified or deleted via the API.\n\n[audit_logs#events]\nAudit logs record API key creation, revocation, role updates, dataset deletions, and webhook secret rotations. Each entry captures `actor_id`, `action`, `resource_id`, `ip_address`, and `timestamp`.",
+        "retrieved_chunks": [
+          {
+            "chunk_id": "webhooks#delivery",
+            "text": "Webhook events are sent via HTTP `POST` with `Content-Type: application/json`. Your endpoint must respond with a `2xx` status code within `5` seconds.",
+            "score": "3.162695"
+          },
+          {
+            "chunk_id": "audit_logs#access",
+            "text": "Only keys with the `admin` scope can query `GET /v1/audit-logs`. Results are read-only and cannot be modified or deleted via the API.",
+            "score": "0.0"
+          },
+          {
+            "chunk_id": "audit_logs#events",
+            "text": "Audit logs record API key creation, revocation, role updates, dataset deletions, and webhook secret rotations. Each entry captures `actor_id`, `action`, `resource_id`, `ip_address`, and `timestamp`.",
+            "score": "0.0"
+          }
+        ],
+        "answer": "I cannot answer this based on the provided documentation.",
+        "finish_reason": "stop",
+        "generation_error": null,
+        "status": "refused",
+        "is_empty": false,
+        "did_refuse": true,
+        "retrieval_latency_ms": 0.37,
+        "latency_ms": 23850.41,
+        "prompt_tokens": 285,
+        "completion_tokens": 26,
+        "cited_ids": [],
+        "valid_ids": [],
+        "hallucinated_ids": [],
+        "citation_validity": 1.0,
+        "citation_precision": null,
+        "citation_recall": null,
+        "has_hallucinated_citation": false,
+        "factual_correctness": null,
+        "groundedness": null
+      }
+    ],
+    "stage_latency_ms": {
+      "rag_total_ms": 2.79,
+      "generation_total_ms": 130491.25,
+      "judge_total_ms": 186001.82
+    }
+  },
+  {
     "run_id": "20261226_161639_candidate_v2_full",
     "timestamp": "2026-12-26T16:16:39.028382+00:00",
     "config_name": "candidate_v2_full",

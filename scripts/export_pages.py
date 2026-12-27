@@ -45,6 +45,10 @@ def export_pages() -> int:
     for path in sources:
         data = _normalize_legacy_run(json.loads(path.read_text(encoding="utf-8")))
         run_id = data.get("run_id")
+        empty_rate = (data.get("scores") or {}).get("empty_response_rate", 0.0)
+        # Exclude completely failed provider outage runs (100% empty) from public leaderboard
+        if empty_rate >= 1.0:
+            continue
         if run_id and run_id not in seen:
             seen[run_id] = data
 
